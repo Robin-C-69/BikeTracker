@@ -48,7 +48,7 @@ _P.S.: If you want to use an iOS device, you need to compile it yourself since i
 
 ### Installation
 **On Android**
-1. Follow this link: https://expo.dev/accounts/coincoin628/projects/BikeTracker/builds/9339c728-8844-4284-bd7d-0292bf6f2ecd
+1. Follow this link: https://expo.dev/accounts/coincoin628/projects/BikeTracker/builds
 2. Click on the latest build
 3. Click on `Install`
 4. Scan the QR code with your device to download the apk
@@ -72,7 +72,7 @@ npm i
 npx expo start
 ```
 
-⚠️ Warning: I didn't optimize the project for pc usage, so it can less clean as the android version
+Warning: I didn't optimize the project for pc usage, so it can less clean as the android version
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [Expo]: https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=fff
