@@ -4,11 +4,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { theme } from "@/constants/theme";
-import { NativeStackScreenProps } from "expo-router/native-stack";
+import { Divider } from "@/components/common/Divider";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { PieceStackParamList } from "@/navigators/PieceNavigator";
 import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,51 +19,29 @@ import { usePieceMutations } from "@/hooks/usePieceMutations";
 import { PieceWithDetails } from "@/database/models/PieceModel";
 import { useBikeContext } from "@/context/BikeContext";
 import {
+  calculateAndFormatAge,
   formatDateToHumanString,
   formatPieceTypeAndCategory,
-} from "@/components/utils/stringFormatting";
+} from "@/components/utils";
 import { useMaintenanceHistoryStore } from "@/stores/historyStore";
-import {
-  CREATE_HISTORY_ENTRY,
-  PIECE_DETAILS,
-  UPDATE_PIECE,
-} from "@/constants/tabNames";
-import CustomHeader from "@/components/common/CustomHeader";
-import { Bike } from "@/database/models/BikeModel";
-import { usePieceStore } from "@/stores/pieceStore";
-import { DeleteModal } from "@/components/common/DeleteModal";
+import { usePieceType } from "@/hooks/usePieceType";
+import { usePieceCategory } from "@/hooks/usePieceCategory";
 
-type Props = NativeStackScreenProps<PieceStackParamList, typeof PIECE_DETAILS>;
+type Props = NativeStackScreenProps<PieceStackParamList, "PieceDetails">;
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const HeaderSpec = ({ label, value }: { label: string; value: string }) => {
-  return (
-    <View style={styles.headerDetailsItem}>
-      <View>
-        <Text style={styles.hdLabel}>{label}</Text>
-      </View>
-      <View>
-        <Text style={styles.hdValue}>{value}</Text>
-      </View>
-    </View>
-  );
-};
-
 export const PieceDetailsView = ({ navigation, route }: Props) => {
-  const { piece: routePiece } = route.params;
+  const { piece } = route.params;
   const { t } = useTranslation();
-
-  const storedPiece = usePieceStore((state) =>
-    state.pieces[routePiece.bikeId]?.find((p) => p.id === routePiece.id),
-  );
-
-  const piece = storedPiece ?? routePiece;
 
   const { deletePiece } = usePieceMutations();
 
   const { bikes } = useBikeContext();
   const currentBike = bikes.find((bike) => bike.id === piece.bikeId);
+
+  const { pieceCategories, loading: pieceCategoryLoading } = usePieceCategory();
+  const { pieceTypes, loading: pieceTypesLoading } = usePieceType();
 
   const { historyByPiece } = useMaintenanceHistoryStore();
   const maintenanceHistory = useMemo(() => {
@@ -72,24 +50,40 @@ export const PieceDetailsView = ({ navigation, route }: Props) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const nameAndCategory = useMemo(() => {
-    return formatPieceTypeAndCategory(piece.category, t);
-  }, [piece.category, t]);
+  const formatDays = useCallback(() => {
+    return calculateAndFormatAge(piece.installDate, t);
+  }, [piece.installDate, t]);
 
-  const pieceInstalledDate = useMemo(() => {
-    return formatDateToHumanString(piece.installDate) ?? "-";
-  }, [piece.installDate]);
+  const calculateTraveledKm = useCallback(() => {
+    const currentBikeKm = currentBike?.totalKm;
+    const pieceInstalledKm = piece.installKm;
+    if (currentBikeKm != null && pieceInstalledKm != null) {
+      const traveledKm = currentBikeKm - pieceInstalledKm;
+      return traveledKm.toString();
+    }
+    return "-";
+  }, [currentBike?.totalKm, piece.installKm]);
+
+  const getLastMaintenanceDate = useCallback(() => {
+    if (!maintenanceHistory || maintenanceHistory.length === 0) return "-";
+    const lastHistoryEntry = maintenanceHistory[maintenanceHistory.length - 1];
+    if (lastHistoryEntry.date) {
+      return formatDateToHumanString(lastHistoryEntry.date);
+    }
+    return "-";
+  }, [maintenanceHistory]);
 
   const navigateToCreateHistoryEntry = () => {
-    navigation.navigate(CREATE_HISTORY_ENTRY, {
-      pieceWithDetails: piece,
+    navigation.navigate("CreateHistoryEntry", {
+      pieceId: piece.id,
+      pieceName: piece.name,
     });
   };
 
   const onEditPiece = () => {
     piece &&
       currentBike &&
-      navigation.navigate(UPDATE_PIECE, {
+      navigation.navigate("UpdatePiece", {
         bikeId: currentBike.id,
         bikeName: currentBike.name,
         piece: piece,
@@ -97,82 +91,140 @@ export const PieceDetailsView = ({ navigation, route }: Props) => {
   };
 
   const onDeletePiece = useCallback(
-    async (bike: Bike | undefined, piece: PieceWithDetails) => {
-      if (bike) {
-        await deletePiece(bike.id, piece.id);
-      }
+    async (piece: PieceWithDetails) => {
+      await deletePiece(piece.id);
       setShowDeleteModal(false);
       navigation.goBack();
     },
     [deletePiece, navigation],
   );
 
+  const StatCard = ({ label, value }: { label: string; value: string }) => {
+    return (
+      <View style={styles.statCardContainer}>
+        <Text style={styles.statCardLabel}>{t(label)}</Text>
+        <Text style={styles.statCardValue}>{t(value)}</Text>
+      </View>
+    );
+  };
+
   return (
-    <View style={styles.container}>
-      <CustomHeader
-        title={t("Piece details")}
-        actionButton={{ label: t("Edit"), onPress: onEditPiece, visible: true }}
-      />
-      <ScrollView>
-        <View style={styles.headerContainer}>
-          <View style={styles.headerNames}>
-            <Text style={styles.pieceName}>{piece.name}</Text>
-            {nameAndCategory && (
-              <Text style={styles.modelCategory}>{nameAndCategory}</Text>
-            )}
-            {piece.description && (
-              <Text style={styles.pieceDescription}>{piece.description}</Text>
-            )}
-          </View>
-          <View style={styles.headerDetails}>
-            <HeaderSpec label={t("Bike")} value={currentBike?.name ?? "-"} />
-            <HeaderSpec
-              label={t("Installed date")}
-              value={pieceInstalledDate}
-            />
-          </View>
+    <ScrollView style={styles.container}>
+      <View style={styles.headerContainer}>
+        <View style={styles.headerDetails}>
+          <Text style={styles.pieceName}>{piece.name}</Text>
+          {!pieceTypesLoading && !pieceCategoryLoading && (
+            <View style={styles.chipContainer}>
+              <Text style={styles.chip}>
+                {formatPieceTypeAndCategory(
+                  piece.categoryId,
+                  pieceCategories,
+                  pieceTypes,
+                  t,
+                )}
+              </Text>
+            </View>
+          )}
+          {piece.description && (
+            <Text style={styles.pieceDescription}>{piece.description}</Text>
+          )}
         </View>
-        <View style={styles.historyContainer}>
-          <View>
-            <Text style={styles.historyLabel}>{t("History")}</Text>
-            <Text style={styles.historySubLabel}>
-              {maintenanceHistory.length} {t("Interventions")}
-            </Text>
-          </View>
+        <View style={styles.pieceButtons}>
+          <Button style={styles.addHistoryButton} onPress={onEditPiece}>
+            <Ionicons
+              name={"construct-outline"}
+              size={20}
+              style={styles.addIcon}
+            />
+            <ButtonText style={styles.actionText}>{t("Update")}</ButtonText>
+          </Button>
           <Button
-            style={styles.addHistoryButton}
-            onPress={navigateToCreateHistoryEntry}
+            style={styles.deletePieceButton}
+            onPress={() => {
+              setShowDeleteModal(true);
+            }}
           >
-            <Ionicons name={"add-outline"} size={20} style={styles.addIcon} />
-            <ButtonText style={styles.actionText}>{t("Add")}</ButtonText>
+            <Ionicons
+              name={"trash-bin-outline"}
+              size={20}
+              style={styles.addIcon}
+            />
+            <ButtonText style={styles.actionText}>{t("Delete")}</ButtonText>
           </Button>
         </View>
-        <PieceHistory
-          piece={piece}
-          history={maintenanceHistory}
-          navigation={navigation}
-        />
-        <TouchableOpacity
-          style={[styles.actionCard, styles.deleteButton]}
-          onPress={() => {
-            setShowDeleteModal(true);
-          }}
+      </View>
+      <Divider />
+      <View style={styles.cardsContainer}>
+        <View style={styles.column}>
+          <View style={styles.row}>
+            <StatCard label={"Age"} value={formatDays()} />
+          </View>
+          <View style={styles.row}>
+            <StatCard label={"km_traveled"} value={calculateTraveledKm()} />
+          </View>
+        </View>
+        <View style={styles.column}>
+          <View style={styles.row}>
+            <StatCard
+              label={"Last Maintenance"}
+              value={getLastMaintenanceDate()}
+            />
+          </View>
+          <View style={styles.row}>
+            <StatCard label={"Next action"} value={"TODO"} />
+          </View>
+        </View>
+      </View>
+      <View style={styles.historyContainer}>
+        <View>
+          <Text style={styles.historyLabel}>{t("History")}</Text>
+          <Text style={styles.historySubLabel}>
+            {maintenanceHistory.length} {t("interventions_carried")}
+          </Text>
+        </View>
+        <Button
+          style={styles.addHistoryButton}
+          onPress={navigateToCreateHistoryEntry}
         >
-          <Ionicons
-            name={"trash-bin-outline"}
-            size={20}
-            style={styles.deleteIcon}
-          />
-          <Text style={styles.deleteButtonTitle}>{t("Delete piece")}</Text>
-        </TouchableOpacity>
-        <DeleteModal
-          text={t("delete_piece_confirmation", { piece: piece.name })}
-          onClick={() => onDeletePiece(currentBike, piece)}
-          showDeleteModal={showDeleteModal}
-          setShowDeleteModal={setShowDeleteModal}
-        />
-      </ScrollView>
-    </View>
+          <Ionicons name={"add-outline"} size={20} style={styles.addIcon} />
+          <ButtonText style={styles.actionText}>{t("Add")}</ButtonText>
+        </Button>
+      </View>
+      <PieceHistory pieceHistory={maintenanceHistory} />
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={showDeleteModal}
+        onRequestClose={() => {
+          setShowDeleteModal(false);
+        }}
+      >
+        <View style={styles.modalWrapper}>
+          <View style={styles.modalContainer}>
+            <View style={styles.deleteTextWrapper}>
+              <Text style={styles.deleteText}>
+                {t("delete_piece_confirmation", { piece: piece.name })}
+              </Text>
+              <Text style={styles.deleteText}>{t("irreversible_action")}</Text>
+            </View>
+            <View style={styles.modalButtonsWrapper}>
+              <Button
+                style={styles.modalCancel}
+                onPress={() => setShowDeleteModal(false)}
+              >
+                <Text style={styles.modalButtonText}>{t("Cancel")}</Text>
+              </Button>
+              <Button
+                style={styles.modalDelete}
+                onPress={() => onDeletePiece(piece)}
+              >
+                <Text style={styles.modalButtonText}>{t("Delete")}</Text>
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
   );
 };
 
@@ -180,46 +232,38 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.colors.background,
     height: "100%",
-    paddingLeft: theme.spacing(1),
-    paddingRight: theme.spacing(1),
   },
   headerContainer: {
-    display: "flex",
-    flexDirection: "column",
     padding: theme.spacing(1),
+    flexDirection: "row",
     justifyContent: "space-between",
-    gap: theme.spacing(2),
-    backgroundColor: theme.colors.surface,
-    marginBottom: theme.spacing(1),
-    borderBottomColor: theme.colors.border.default,
-    borderBottomWidth: 1,
+    alignItems: "center",
   },
-  headerNames: { gap: theme.spacing(1) },
+  headerDetails: { gap: theme.spacing(1) },
   pieceName: {
     color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.xl,
     fontWeight: theme.typography.weights.bold,
   },
-  modelCategory: {
-    color: theme.colors.text.secondary,
-    fontSize: theme.typography.sizes.md,
+  chipContainer: {
+    alignSelf: "flex-start",
+    backgroundColor: theme.colors.greenHint,
+    padding: 5,
+    borderRadius: 8,
+    borderLeftWidth: 1,
+    borderBottomWidth: 1,
+    borderRightWidth: 1,
+    borderTopWidth: 1,
+    borderColor: theme.colors.primaryDark,
+  },
+  chip: {
+    color: theme.colors.primaryLight,
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: theme.typography.weights.semibold,
   },
   pieceDescription: {
     color: theme.colors.text.primary,
   },
-  headerDetails: {
-    display: "flex",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.spacing(1),
-  },
-  headerDetailsItem: {
-    width: "48%",
-  },
-  headerDetailsLabel: {},
-  headerDetailsValue: {},
-  hdLabel: { color: theme.colors.text.secondary },
-  hdValue: { color: theme.colors.text.primary },
   pieceButtons: { flexDirection: "column", gap: theme.spacing(1) },
   cardsContainer: {
     padding: theme.spacing(1),
@@ -259,9 +303,6 @@ const styles = StyleSheet.create({
   },
   addHistoryButton: {
     backgroundColor: theme.colors.primary,
-    borderRadius: 0,
-    borderWidth: 1,
-    borderColor: theme.colors.border.lighting,
   },
   addIcon: {
     color: theme.colors.text.primary,
@@ -270,29 +311,51 @@ const styles = StyleSheet.create({
     color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.md,
   },
-  actionCard: {
-    width: "100%",
+  deletePieceButton: { backgroundColor: theme.colors.error },
+  modalWrapper: {
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: theme.spacing(1.5),
-    borderRadius: theme.spacing(0.5),
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  modalContainer: {
+    padding: 10,
+    backgroundColor: theme.colors.surfaceVariant,
+    width: SCREEN_WIDTH * 0.8,
+    height: SCREEN_WIDTH * 0.5,
+    borderRadius: theme.spacing(1.5),
+    justifyContent: "center",
+  },
+  deleteTextWrapper: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  deleteText: {
+    color: theme.colors.text.primary,
+    fontSize: theme.typography.sizes.md,
+  },
+  modalButtonsWrapper: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 40,
+  },
+  modalCancel: {
+    width: 130,
+    height: 50,
+    backgroundColor: "transparent",
+    borderRadius: theme.spacing(1.5),
     borderWidth: 1,
-    borderStyle: "dashed",
   },
-  deleteButton: {
-    backgroundColor: theme.colors.errorDark,
-    marginTop: theme.spacing(1.5),
-    marginBottom: theme.spacing(1.5),
-    borderColor: theme.colors.border.error,
+  modalDelete: {
+    width: 130,
+    height: 50,
+    backgroundColor: theme.colors.error,
+    borderRadius: theme.spacing(1.5),
   },
-  deleteButtonTitle: {
-    color: theme.colors.text.error,
-    fontSize: theme.typography.sizes.sm,
-    marginTop: theme.spacing(0.5),
-    marginBottom: theme.spacing(0.5),
-  },
-  deleteIcon: {
-    color: theme.colors.error,
-    marginTop: theme.spacing(0.5),
+  modalButtonText: {
+    color: theme.colors.text.primary,
+    fontSize: theme.typography.sizes.md,
+    fontWeight: theme.typography.weights.bold,
   },
 });
