@@ -1,13 +1,46 @@
 import { TFunction } from "i18next";
-import { PieceWithDetails } from "@/database/models/PieceModel";
+import { PieceType } from "@/database/models/PieceTypeModel";
+import { Category } from "@/database/models/PieceCategoryModel";
 
 export const capitalized = (word: string) => {
   return word.charAt(0).toUpperCase() + word.slice(1);
 };
 
-export const formatDateToHumanString = (date: any) => {
-  if (!date) return null;
+export const calculateDiffDays = (firstDate: any, lastDate?: any) => {
+  let secondDate: any;
+  if (lastDate) {
+    secondDate = lastDate;
+  } else {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    secondDate = today;
+  }
+  const installDate = new Date(firstDate);
+  installDate.setHours(0, 0, 0, 0);
 
+  const diffTime = Math.abs(secondDate.getTime() - installDate.getTime());
+
+  return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+};
+
+export const calculateAndFormatAge = (
+  startDate: any,
+  t: TFunction<"translation", undefined>,
+) => {
+  const diffDays = calculateDiffDays(startDate);
+
+  if (diffDays < 30) {
+    return t("age.days", { count: diffDays });
+  } else if (diffDays < 365) {
+    const months = Math.floor(diffDays / 30);
+    return t("age.months", { count: months });
+  } else {
+    const years = Math.floor(diffDays / 365);
+    return t("age.years", { count: years });
+  }
+};
+
+export const formatDateToHumanString = (date: any) => {
   const dateOptions = {
     weekday: undefined,
     year: "numeric",
@@ -18,9 +51,16 @@ export const formatDateToHumanString = (date: any) => {
 };
 
 export const formatPieceTypeAndCategory = (
-  category: PieceWithDetails["category"] | undefined,
+  categoryId: number,
+  pieceCategories: Category[],
+  pieceTypes: PieceType[],
   t: TFunction<"translation", undefined>,
 ): string => {
-  if (!category?.type) return "";
-  return `${t(`types.${capitalized(category.type.name)}`)} • ${t(`categories.${capitalized(category.name)}`)}`;
+  const pieceCategory = pieceCategories.find((c) => c.id === categoryId);
+  if (!pieceCategory) return "";
+
+  const pieceType = pieceTypes.find((t) => t.id === pieceCategory.typeId);
+  if (!pieceType) return "";
+
+  return `${t(`types.${capitalized(pieceType.name)}`)} • ${t(`categories.${capitalized(pieceCategory.name)}`)}`;
 };
