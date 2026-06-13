@@ -71,12 +71,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: theme.spacing(2),
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 30,
     backgroundColor: theme.colors.background,
     borderBottomColor: theme.colors.border.default,
     borderWidth: 1,
-    gap: 5,
+    gap: 10,
   },
   wrapper: {
     flexDirection: "row",
@@ -103,7 +102,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing(2),
     backgroundColor: theme.colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: theme.colors.border.lighting,
+    borderColor: theme.colors.border.default,
   },
   actionButtonText: {
     color: theme.colors.text.lighting,
