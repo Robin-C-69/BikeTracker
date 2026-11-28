@@ -1,11 +1,4 @@
-import {
-  Alert,
-  Image,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Image, TouchableOpacity, View } from "react-native";
 import { useForm } from "react-hook-form";
 import { Bike, CreateBikeRequest } from "@/database/models/BikeModel";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,6 +13,8 @@ import * as ImagePicker from "expo-image-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import Button from "@/components/common/Button";
+import { Text } from "@/components/common/Text";
 
 export default function CreateBikeForm({
   onSuccess,
@@ -134,7 +129,10 @@ export default function CreateBikeForm({
         keyboardShouldPersistTaps="handled"
         bottomOffset={theme.spacing(2)}
       >
-        <TouchableOpacity onPress={pickImage} style={styles.imagePicker}>
+        <TouchableOpacity
+          onPress={pickImage}
+          style={[styles.imagePicker, !localImageUri && styles.imageBorders]}
+        >
           {localImageUri ? (
             <View style={styles.imageContainer}>
               <Image
@@ -198,11 +196,11 @@ export default function CreateBikeForm({
           type={"numeric"}
           endText={"km"}
         />
-        <Pressable style={styles.button} onPress={handleSubmit(onSubmit)}>
-          <Text style={styles.buttonText}>
-            {isUpdate ? t("Update") : t("Create")}
-          </Text>
-        </Pressable>
+        <Button
+          title={isUpdate ? t("Update") : t("Create")}
+          onPress={handleSubmit(onSubmit)}
+          style={styles.submitButton}
+        />
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );
@@ -221,13 +219,15 @@ const useStyles = makeStyles((theme) => ({
   },
   imagePicker: {
     height: 180,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#333",
-    borderStyle: "dashed",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: theme.spacing(1),
+  },
+  imageBorders: {
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: theme.colors.border.lighting,
+    borderStyle: "dashed",
   },
   imageContainer: {
     width: "100%",
@@ -236,6 +236,7 @@ const useStyles = makeStyles((theme) => ({
   imagePreview: {
     width: "100%",
     height: "100%",
+    borderRadius: 10,
   },
   removeImageBtn: {
     position: "absolute",
@@ -244,18 +245,14 @@ const useStyles = makeStyles((theme) => ({
     zIndex: 10,
   },
   closeCircle: {
-    color: theme.colors.primaryDark,
+    color: theme.colors.primaryLight,
   },
   cameraIcon: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.lighting,
   },
   imagePickerText: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.lighting,
     marginTop: theme.spacing(0.5),
-  },
-  removeImageText: {
-    color: theme.colors.error,
-    fontSize: theme.typography.sizes.sm,
   },
   kmHint: {
     flexDirection: "row",
@@ -274,16 +271,5 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.error,
     marginBottom: theme.spacing(1),
   },
-  button: {
-    backgroundColor: theme.colors.primary,
-    padding: 12,
-    borderRadius: 6,
-    alignItems: "center",
-    marginTop: theme.spacing(2.5),
-  },
-  buttonText: {
-    color: theme.colors.text.primary,
-    fontWeight: theme.typography.weights.bold,
-    fontSize: theme.typography.sizes.md,
-  },
+  submitButton: { marginTop: theme.spacing(2) },
 }));

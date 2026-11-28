@@ -1,28 +1,11 @@
-import {
-  ActivityIndicator,
-  Dimensions,
-  Image,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Image, ScrollView, View } from "react-native";
 import { PieceCard } from "@/components/piece/PieceCard";
-import { NativeStackScreenProps } from "expo-router/native-stack";
-import { BikesStackParamList } from "@/navigators/BikesNavigator";
 import { usePiecesByBike } from "@/hooks/usePiecesByBike";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useMemo, useState } from "react";
 import { Bike } from "@/database/models/BikeModel";
 import { useTranslation } from "react-i18next";
 import { useBikeContext } from "@/context/BikeContext";
-import {
-  BIKE_DETAIL,
-  CREATE_PIECE,
-  PIECE_DETAILS,
-  PIECE_NAVIGATOR,
-  UPDATE_BIKE,
-} from "@/constants/tabNames";
 import CustomHeader from "@/components/common/CustomHeader";
 import { PieceWithDetails } from "@/database/models/PieceModel";
 import { PieceCategoryWithType } from "@/database/models/PieceCategoryModel";
@@ -36,39 +19,40 @@ import {
 } from "@/components/common/Accordion";
 import { DeleteModal } from "@/components/common/DeleteModal";
 import { makeStyles } from "@/hooks/useThemedStyles";
+import Fab from "@/components/common/Fab";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { routes } from "@/constants/routes";
+import { Text } from "@/components/common/Text";
 
 const PlaceholderImage = require("@/assets/images/bike.png");
 
-type Props = NativeStackScreenProps<BikesStackParamList, typeof BIKE_DETAIL>;
-
-type PiecesByCategory = Record<
-  number,
-  {
-    category: PieceCategoryWithType;
-    pieces: PieceWithDetails[];
-  }
->;
-
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-
-const sortedByType = (pieces: PieceWithDetails[]): PiecesByCategory => {
-  const grouped = pieces.reduce<PiecesByCategory>((acc, piece) => {
-    const typeId = piece.category.typeId;
-    if (!acc[typeId]) {
-      acc[typeId] = { category: piece.category, pieces: [] };
-    }
-    acc[typeId].pieces.push(piece);
-    return acc;
-  }, {});
-
-  return Object.fromEntries(
-    Object.entries(grouped).sort(([a], [b]) => Number(a) - Number(b)),
-  );
+type PieceGroup = {
+  typeId: number;
+  category: PieceCategoryWithType;
+  pieces: PieceWithDetails[];
 };
 
-export default function BikeDetailView({ navigation, route }: Props) {
+const EXPAND_ALL_THRESHOLD = 6;
+
+const groupByType = (pieces: PieceWithDetails[]): PieceGroup[] => {
+  const groups = new Map<number, PieceGroup>();
+  for (const piece of pieces) {
+    const typeId = piece.category.typeId;
+    const group = groups.get(typeId);
+    if (group) {
+      group.pieces.push(piece);
+    } else {
+      groups.set(typeId, { typeId, category: piece.category, pieces: [piece] });
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.typeId - b.typeId);
+};
+
+export default function BikeDetailView() {
   const styles = useStyles();
-  const { bikeId } = route.params;
+  const router = useRouter();
+  const { bikeId: bikeIdStr } = useLocalSearchParams<{ bikeId: string }>();
+  const bikeId = Number(bikeIdStr);
   const { bikes, loading, error, deleteBike } = useBikeContext();
 
   const bike = bikes.find((b) => b.id === bikeId);
@@ -81,10 +65,19 @@ export default function BikeDetailView({ navigation, route }: Props) {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const sortedPieces = useMemo(
-    () => (pieces ? sortedByType(pieces) : null),
-    [pieces],
-  );
+  const groups = useMemo(() => (pieces ? groupByType(pieces) : null), [pieces]);
+
+  const defaultOpen = useMemo(() => {
+    if (!groups || !pieces) return [];
+    const open =
+      pieces.length <= EXPAND_ALL_THRESHOLD ? groups : groups.slice(0, 1);
+    return open.map((g) => String(g.typeId));
+  }, [groups, pieces]);
+
+  // const sortedPieces = useMemo(
+  //   () => (pieces ? sortedByType(pieces) : null),
+  //   [pieces],
+  // );
 
   const brandAndModel = useCallback((bike: Bike) => {
     if (bike.brand && bike.model) {
@@ -99,26 +92,17 @@ export default function BikeDetailView({ navigation, route }: Props) {
   }, []);
 
   const onAddPiece = () => {
-    navigation.navigate(PIECE_NAVIGATOR, {
-      screen: CREATE_PIECE,
-      params: {
-        bikeId,
-        bikeName: bike?.name,
-      },
-    });
+    router.push(routes.createPiece(bikeId));
   };
 
   const onEditBike = () => {
-    bike && navigation.navigate(UPDATE_BIKE, { bike });
+    bike && router.push(routes.editBike(bikeId));
   };
 
   const navigateToPieceDetails = (pieceId: number) => {
     const selectedPiece = pieces.find((piece) => piece.id === pieceId);
     if (!selectedPiece) return;
-    navigation.navigate(PIECE_NAVIGATOR, {
-      screen: PIECE_DETAILS,
-      params: { piece: selectedPiece, bikeName: bike?.name },
-    });
+    router.push(routes.pieceDetail(bikeId, pieceId));
   };
 
   const onDeleteBike = useCallback(
@@ -126,13 +110,13 @@ export default function BikeDetailView({ navigation, route }: Props) {
       await deleteBike(bike.id);
       if (!error) {
         setShowDeleteModal(false);
-        navigation.goBack();
+        router.back();
       }
     },
-    [deleteBike, error, navigation, setShowDeleteModal],
+    [deleteBike, error, router, setShowDeleteModal],
   );
 
-  if (loading || piecesLoading || !sortedPieces) {
+  if (loading || piecesLoading || !groups) {
     return (
       <View style={[styles.container, styles.loading]}>
         <ActivityIndicator size="large" />
@@ -148,96 +132,113 @@ export default function BikeDetailView({ navigation, route }: Props) {
     );
   }
 
+  const subtitle = brandAndModel(bike);
+
   return (
     <View style={styles.container}>
       <CustomHeader
         title={t("Bike details")}
-        actionButton={{ label: t("Edit"), onPress: onEditBike, visible: true }}
+        menuItems={[
+          {
+            label: t("Edit bike"),
+            icon: "create-outline",
+            onPress: onEditBike,
+          },
+          {
+            label: t("Delete bike"),
+            icon: "trash-bin-outline",
+            onPress: () => setShowDeleteModal(true),
+            destructive: true,
+          },
+        ]}
       />
       <View style={styles.headerContainer}>
-        <Image
-          source={bike.imageUri ? { uri: bike.imageUri } : PlaceholderImage}
-          style={styles.bikeImage}
-        />
-        <View style={styles.bikeInfos}>
-          <View style={styles.bikeLabels}>
-            <Text style={styles.bikeName}>{bike.name}</Text>
-            <Text style={styles.bikeModel}>{brandAndModel(bike)}</Text>
-          </View>
-          <View style={styles.bikeStats}>
-            <View>
-              <Text style={styles.statName}>{t("Traveled distance")}</Text>
-              <Text style={styles.statValue}>
-                {bike.totalKm}
-                {t(" km")}
+        <View style={styles.bikeLabel}>
+          <Image
+            source={bike.imageUri ? { uri: bike.imageUri } : PlaceholderImage}
+            style={styles.bikeImage}
+          />
+          <View style={styles.identityText}>
+            <Text style={styles.bikeName} numberOfLines={2}>
+              {bike.name}
+            </Text>
+            {subtitle ? (
+              <Text style={styles.bikeModel} numberOfLines={1}>
+                {subtitle}
               </Text>
-            </View>
+            ) : null}
+          </View>
+        </View>
+        <View style={styles.bikeInfos}>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>
+              {bike.totalKm}
+              {t(" km")}
+            </Text>
+            <Text style={styles.statName}>{t("Traveled distance")}</Text>
+          </View>
+          <View style={[styles.stat, styles.statDivider]}>
+            <Text style={styles.statValue}>{pieces.length}</Text>
+            <Text style={styles.statName}>{t("Pieces")}</Text>
           </View>
         </View>
       </View>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {sortedPieces && (
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {groups.length === 0 ? (
+          <View style={styles.empty}>
+            <Ionicons
+              name="construct-outline"
+              size={32}
+              style={styles.emptyIcon}
+            />
+            <Text style={styles.emptyTitle}>{t("No pieces yet")}</Text>
+            <Text style={styles.emptyText}>
+              {t("Add the first piece to start tracking maintenance")}
+            </Text>
+          </View>
+        ) : (
           <Accordion
-            key={Object.keys(sortedPieces).join("-")}
+            key={groups.map((group) => group.typeId).join("-")}
             type="multiple"
-            defaultValue={Object.values(sortedPieces).map(
-              (cat) => cat.category.type.name,
-            )}
+            defaultValue={defaultOpen}
           >
-            {Object.values(sortedPieces).map((cat, idx) => (
-              <AccordionItem
-                key={cat.category.id}
-                value={cat.category.type.name}
-              >
+            {groups.map((group) => (
+              <AccordionItem key={group.typeId} value={String(group.typeId)}>
                 <AccordionHeader>
-                  <AccordionTrigger>
-                    <AccordionTitleText>
-                      {`${String(idx + 1).padStart(2, "0")} // ${t(`types.${cat.category.type.name}`)}`}
-                    </AccordionTitleText>
+                  <AccordionTrigger style={styles.groupTrigger}>
+                    <View style={styles.groupTitleRow}>
+                      <AccordionTitleText style={styles.groupTitle}>
+                        {t(`types.${group.category.type.name}`)}
+                      </AccordionTitleText>
+                      <Text style={styles.groupCount}>
+                        {group.pieces.length}
+                      </Text>
+                    </View>
                   </AccordionTrigger>
                 </AccordionHeader>
-                <AccordionContent>
-                  {cat.pieces.map((piece) => (
-                    <TouchableOpacity
-                      accessibilityRole="button"
+                <AccordionContent style={styles.groupContent}>
+                  {group.pieces.map((piece) => (
+                    <PieceCard
                       key={piece.id}
+                      piece={piece}
                       onPress={() => navigateToPieceDetails(piece.id)}
-                    >
-                      <PieceCard piece={piece} />
-                    </TouchableOpacity>
+                    />
                   ))}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
         )}
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={[styles.actionCard, styles.addButton]}
-          onPress={onAddPiece}
-        >
-          <Ionicons
-            name={"add-circle-outline"}
-            size={25}
-            style={styles.addIcon}
-          />
-          <Text style={styles.addText}>{t("Add piece")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={[styles.actionCard, styles.deleteButton]}
-          onPress={() => {
-            setShowDeleteModal(true);
-          }}
-        >
-          <Ionicons
-            name={"trash-bin-outline"}
-            size={20}
-            style={styles.deleteIcon}
-          />
-          <Text style={styles.deleteButtonTitle}>{t("Delete bike")}</Text>
-        </TouchableOpacity>
       </ScrollView>
+      <Fab
+        icon="add"
+        onPress={onAddPiece}
+        accessibilityLabel={t("Add piece")}
+      />
       <DeleteModal
         text={t("delete_bike_confirmation", { bike: bike.name })}
         onClick={() => onDeleteBike(bike)}
@@ -251,30 +252,55 @@ export default function BikeDetailView({ navigation, route }: Props) {
 const useStyles = makeStyles((theme) => ({
   container: {
     backgroundColor: theme.colors.background,
-    // height: "100%",
     flex: 1,
-    paddingLeft: theme.spacing(1),
-    paddingRight: theme.spacing(1),
   },
   headerContainer: {
-    // display: "flex",
-    flexDirection: "row",
-    gap: theme.spacing(2),
-    justifyContent: "flex-start",
-    alignItems: "center",
     backgroundColor: theme.colors.surface,
-    marginBottom: theme.spacing(1),
     borderBottomColor: theme.colors.border.default,
     borderBottomWidth: 1,
-    padding: theme.spacing(2),
+    paddingHorizontal: theme.spacing(2),
+    paddingVertical: theme.spacing(2),
+    gap: theme.spacing(2),
+    zIndex: 1,
+    boxShadow: "0px 1px 2px 0px rgba(0,0,0,0.1)",
+  },
+  bikeLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing(2),
   },
   bikeImage: {
-    width: "20%",
-    height: "70%",
+    width: 64,
+    height: 64,
+    borderRadius: theme.spacing(0.5),
     resizeMode: "cover",
   },
+  identityText: {
+    flex: 1,
+  },
+  stat: {
+    flex: 1,
+  },
+  statValue: {
+    fontSize: theme.typography.sizes.lg,
+    fontWeight: theme.typography.weights.bold,
+    color: theme.colors.text.primary,
+  },
+  statName: {
+    fontSize: theme.typography.sizes.sm,
+    color: theme.colors.text.tertiary,
+  },
+  statDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: theme.colors.border.default,
+    paddingLeft: theme.spacing(2),
+  },
+  scrollContent: {
+    paddingHorizontal: theme.spacing(1),
+    paddingTop: theme.spacing(1),
+  },
   bikeInfos: {
-    gap: theme.spacing(1),
+    flexDirection: "row",
   },
   bikeLabels: {
     marginBottom: theme.spacing(1),
@@ -286,17 +312,55 @@ const useStyles = makeStyles((theme) => ({
   },
   bikeModel: {
     fontSize: theme.typography.sizes.md,
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
   },
   bikeStats: {
     flexDirection: "row",
     gap: theme.spacing(1),
   },
-  statName: {
-    color: theme.colors.text.secondary,
+  empty: {
+    alignItems: "center",
+    paddingVertical: theme.spacing(6),
+    paddingHorizontal: theme.spacing(4),
+    gap: theme.spacing(1),
   },
-  statValue: {
+  emptyIcon: {
+    color: theme.colors.text.tertiary,
+  },
+  emptyTitle: {
+    fontSize: theme.typography.sizes.lg,
+    fontWeight: theme.typography.weights.semibold,
     color: theme.colors.text.primary,
+  },
+  emptyText: {
+    fontSize: theme.typography.sizes.md,
+    color: theme.colors.text.tertiary,
+    textAlign: "center",
+  },
+  groupTrigger: {
+    minHeight: 48,
+    paddingHorizontal: theme.spacing(1),
+  },
+  groupTitleRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: theme.spacing(1),
+  },
+  groupTitle: {
+    fontSize: theme.typography.sizes.md,
+    fontWeight: theme.typography.weights.medium,
+    color: theme.colors.text.primary,
+  },
+  groupCount: {
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: theme.typography.weights.semibold,
+    color: theme.colors.text.tertiary,
+  },
+  groupContent: {
+    gap: theme.spacing(1),
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(2),
+    paddingHorizontal: theme.spacing(1),
   },
   loading: {
     justifyContent: "center",
@@ -305,43 +369,5 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.error,
     textAlign: "center",
     marginTop: 20,
-  },
-  actionCard: {
-    width: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: theme.spacing(1.5),
-    borderRadius: theme.spacing(0.5),
-    borderWidth: 1,
-    borderStyle: "dashed",
-  },
-  addButton: {
-    height: SCREEN_WIDTH * 0.3,
-    marginBottom: theme.spacing(1.5),
-    borderColor: theme.colors.border.default,
-  },
-  addText: {
-    color: theme.colors.text.secondary,
-    fontSize: theme.typography.sizes.md,
-    marginTop: theme.spacing(0.5),
-  },
-  addIcon: {
-    color: theme.colors.primary,
-  },
-  deleteButton: {
-    backgroundColor: theme.colors.errorDark,
-    marginTop: theme.spacing(1.5),
-    marginBottom: theme.spacing(1.5),
-    borderColor: theme.colors.border.error,
-  },
-  deleteButtonTitle: {
-    color: theme.colors.text.error,
-    fontSize: theme.typography.sizes.sm,
-    marginTop: theme.spacing(0.5),
-    marginBottom: theme.spacing(0.5),
-  },
-  deleteIcon: {
-    color: theme.colors.error,
-    marginTop: theme.spacing(0.5),
   },
 }));

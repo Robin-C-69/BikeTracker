@@ -1,7 +1,8 @@
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { makeStyles } from "@/hooks/useThemedStyles";
 import FieldShell from "./FieldShell";
+import { Text } from "@/components/common/Text";
 
 type Option = { value: number; label: string };
 
@@ -64,12 +65,14 @@ export default function ChipField<T extends FieldValues>({
 const useStyles = makeStyles((theme) => ({
   container: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing(1) },
   chip: {
+    backgroundColor: theme.colors.background,
+    borderWidth: 1,
+    borderColor: theme.colors.border.lighting,
+    borderRadius: 16,
     paddingVertical: theme.spacing(1),
     paddingHorizontal: theme.spacing(1.5),
-    borderRadius: 16,
-    backgroundColor: theme.colors.chip,
   },
-  chipSelected: { backgroundColor: theme.colors.primary },
-  text: { color: theme.colors.chipText },
-  textSelected: { color: theme.colors.onPrimary },
+  chipSelected: { backgroundColor: theme.colors.primaryLight },
+  text: { color: theme.colors.border.lighting, fontWeight: theme.typography.weights.medium },
+  textSelected: { color: theme.colors.primary },
 }));

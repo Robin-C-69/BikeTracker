@@ -1,30 +1,50 @@
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import CreateBikeForm from "@/components/forms/CreateBikeForm";
-import { NativeStackScreenProps } from "expo-router/native-stack";
-import { BikesStackParamList } from "@/navigators/BikesNavigator";
-import { CREATE_BIKE, UPDATE_BIKE } from "@/constants/tabNames";
 import { makeStyles } from "@/hooks/useThemedStyles";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useBikeContext } from "@/context/BikeContext";
+import { Text } from "@/components/common/Text";
 
-type Props =
-  | NativeStackScreenProps<BikesStackParamList, typeof CREATE_BIKE>
-  | NativeStackScreenProps<BikesStackParamList, typeof UPDATE_BIKE>;
-
-export default function CreateBikeView({ navigation, route }: Props) {
+export default function CreateBikeView() {
   const styles = useStyles();
-  const isBikePresent = route.params && "bike" in route.params;
-  const bike = isBikePresent ? route.params.bike : undefined;
+  const router = useRouter();
+  const { bikes, loading } = useBikeContext();
 
-  const onBikeCreated = async () => {
-    navigation.goBack();
+  const { bikeId } = useLocalSearchParams<{ bikeId?: string }>();
+  const isUpdate = bikeId !== undefined;
+  const bike = isUpdate
+    ? bikes.find((b) => b.id === Number(bikeId))
+    : undefined;
+
+  const onBikeSaved = () => {
+    router.back();
   };
+
+  if (isUpdate && loading) {
+    return (
+      <View style={[styles.safe, styles.center]}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (isUpdate && !bike) {
+    return (
+      <View style={[styles.safe, styles.center]}>
+        <Text style={styles.error}>Bike not found</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.safe}>
-      <CreateBikeForm onSuccess={onBikeCreated} bike={bike} />
+      <CreateBikeForm onSuccess={onBikeSaved} bike={bike} />
     </View>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
   safe: { flex: 1, backgroundColor: theme.colors.background },
+  center: { justifyContent: "center", alignItems: "center" },
+  error: { color: theme.colors.error },
 }));

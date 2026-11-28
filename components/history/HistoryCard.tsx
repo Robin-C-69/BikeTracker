@@ -1,19 +1,25 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { MaintenanceHistoryWithType } from "@/database/models/MaintenanceHistoryModel";
 import { Divider } from "@/components/common/Divider";
 import { useTranslation } from "react-i18next";
 import React, { useCallback } from "react";
 import { formatDateToHumanString } from "@/components/utils/stringFormatting";
-import { makeStyles } from "@/hooks/useThemedStyles";
+import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
+
+type HistoryCardProps = {
+  historyEntry: MaintenanceHistoryWithType;
+  onClick?: () => void;
+  isLast?: boolean;
+};
 
 export const HistoryCard = ({
   historyEntry,
   onClick,
-}: {
-  historyEntry: MaintenanceHistoryWithType;
-  onClick?: () => void;
-}) => {
+  isLast = false,
+}: HistoryCardProps) => {
   const styles = useStyles();
+  const theme = useTheme();
   const { t } = useTranslation();
 
   const dateDone = useCallback(() => {
@@ -32,9 +38,13 @@ export const HistoryCard = ({
             <Text style={styles.checkmark}>✓</Text>
           </View>
         </View>
-        <View style={styles.verticalLine} />
+        {!isLast && <View style={styles.verticalLine} />}
       </View>
-      <TouchableOpacity style={styles.cardContainer} onPress={onClick}>
+      <Pressable
+        style={styles.cardContainer}
+        android_ripple={{ color: theme.colors.border.default }}
+        onPress={onClick}
+      >
         <View>
           <View style={styles.cardHeader}>
             <View style={styles.headerInfos}>
@@ -59,7 +69,7 @@ export const HistoryCard = ({
             >{`${historyEntry.kmAtMaintenance} km`}</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -81,21 +91,15 @@ const useStyles = makeStyles((theme) => ({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: theme.colors.primary,
-    borderWidth: 3,
-    borderColor: theme.colors.background,
+    backgroundColor: theme.colors.background,
+    borderWidth: 2,
+    borderColor: theme.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
-    // Shadow for iOS
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    // Shadow for Android
-    elevation: 3,
+    ...theme.shadows.sm,
   },
   checkmark: {
-    color: theme.colors.background,
+    color: theme.colors.primaryLight,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -113,6 +117,7 @@ const useStyles = makeStyles((theme) => ({
     padding: theme.spacing(1.5),
     borderColor: theme.colors.border.default,
     marginBottom: theme.spacing(1.5),
+    boxShadow: "0px 1px 3px 0px rgba(0,0,0,0.12)",
   },
   cardHeader: {
     flexDirection: "row",
@@ -129,7 +134,7 @@ const useStyles = makeStyles((theme) => ({
     fontSize: theme.typography.sizes.lg,
   },
   notes: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.md,
   },
   date: {
@@ -140,7 +145,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
   },
   bikeKmLabel: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
   },
   bikeKmValue: {
     color: theme.colors.text.primary,

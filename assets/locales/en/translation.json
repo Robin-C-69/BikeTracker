@@ -1,8 +1,10 @@
 {
   "Add": "Add",
   "Add a maintenance": "Add a maintenance",
-  "Add a new bike": "Add a new bike",
+  "Add bike": "Add bike",
   "Add piece": "Add piece",
+  "Add the first maintenance to start tracking history": "Add the first maintenance to start tracking history",
+  "Add the first piece to start tracking maintenance": "Add the first piece to start tracking maintenance",
   "Add to": "Add to",
   "Add your bike to BikeTracker": "Add your bike to BikeTracker",
   "Age": "Age",
@@ -13,6 +15,7 @@
   "Bike details": "Bike details",
   "Bike information": "Bike information",
   "Bike km": "Bike km",
+  "Bike name": "Bike name",
   "bike_mileage_at_install": "Bike mileage at install",
   "bike_mileage_at_maintenance": "Bike mileage at maintenance",
   "Brand": "Brand",
@@ -30,6 +33,8 @@
   "Delete piece": "Delete piece",
   "delete_piece_confirmation": "Are you sure to delete the piece: {{piece}} ?",
   "Edit": "Edit",
+  "Edit bike": "Edit bike",
+  "Edit piece": "Edit piece",
   "field_required": "This field is required",
   "Follow your bikes lifecycle": "Follow your bikes lifecycle",
   "History": "History",
@@ -49,12 +54,14 @@
   "mileage_min": "The mileage cannot be negative",
   "mileage_required": "The mileage is required",
   "Model": "Model",
-  "My super bike": "My super bike",
+  "My bike": "My bikes",
   "Name": "Name",
   "Name is required": "Name is required",
   "Next action": "Next action",
   "New bike": "New bike",
   "New piece": "New piece",
+  "No maintenances yet": "No maintenances yet",
+  "No pieces yet": "No pieces yet",
   "Notes": "Notes",
   "Odometer": "Odometer",
   "Pieces": "Pieces",
@@ -62,6 +69,7 @@
   "Traveled distance": "Traveled distance",
   "Update": "Update",
   "Update bike": "Update bike",
+  "Update maintenance": "Update maintenance",
   "Updating...": "Updating...",
 
   "age": {
@@ -74,18 +82,19 @@
   },
 
   "types": {
-    "Transmission": "Transmission",
     "Braking": "Braking",
-    "Wheel": "Wheel",
-    "Suspension": "Suspension"
+    "Peripherical": "Peripherical",
+    "Suspension": "Suspension",
+    "Transmission": "Transmission",
+    "Wheels": "Wheels"
   },
 
   "categories": {
-    "Chain": "Chain",
     "Brake Pads": "Brake Pads",
     "Brake Rotors": "Brake Rotors",
     "Brake System": "Brake System",
     "Cassette": "Cassette",
+    "Chain": "Chain",
     "Chainring": "Chainring",
     "Derailleur": "Derailleur",
     "Front Fork": "Front Fork",

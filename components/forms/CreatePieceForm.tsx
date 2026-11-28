@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { z } from "zod";
 import { useDatabase } from "@/context/DatabaseContext";
 import { useForm } from "react-hook-form";
@@ -11,17 +11,17 @@ import { CreatePiece, PieceWithDetails } from "@/database/models/PieceModel";
 import FormField from "@/components/forms/fields/FormField";
 import { useTranslation } from "react-i18next";
 import { usePieceMutations } from "@/hooks/usePieceMutations";
-import { NotificationBar } from "@/components/common/NotificationBar";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
 import ChipField from "@/components/forms/fields/ChipField";
 import Button from "@/components/common/Button";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Text } from "@/components/common/Text";
 
 type Props = {
   bikeId: number;
   bikeName?: string;
   piece?: PieceWithDetails;
   onSuccess: () => void;
-  onCancel: () => void;
 };
 
 export default function CreatePieceForm({
@@ -29,7 +29,6 @@ export default function CreatePieceForm({
   bikeName,
   piece,
   onSuccess,
-  onCancel,
 }: Props) {
   const styles = useStyles();
   const theme = useTheme();
@@ -115,12 +114,12 @@ export default function CreatePieceForm({
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.form}>
-          <NotificationBar type="success">
+          <View style={styles.infoHeader}>
             <Text style={styles.addTo}>{t("Add to")}</Text>
             <Text style={styles.bikeName}>{bikeName}</Text>
-          </NotificationBar>
+          </View>
           <FormField
             control={control}
             name={"name"}
@@ -161,14 +160,13 @@ export default function CreatePieceForm({
             type={"numeric"}
           />
         </View>
-      </ScrollView>
-      <View style={styles.buttonsWrapper}>
-        <Button
-          title={isUpdate ? t("Update") : t("Create")}
-          onPress={handleSubmit(onSubmit)}
-        />
-        <Button title={t("Cancel")} variant="outline" onPress={onCancel} />
-      </View>
+        <View style={styles.submitButton}>
+          <Button
+            title={isUpdate ? t("Update") : t("Create")}
+            onPress={handleSubmit(onSubmit)}
+          />
+        </View>
+      </KeyboardAwareScrollView>
     </View>
   );
 }
@@ -176,16 +174,24 @@ export default function CreatePieceForm({
 const useStyles = makeStyles((theme) => ({
   container: { flex: 1 },
   scrollContent: { flexGrow: 1 },
+  infoHeader: {
+    display: "flex",
+    backgroundColor: theme.colors.greenHint,
+    borderColor: theme.colors.border.lighting,
+    padding: 10,
+    borderRadius: 14,
+    borderLeftWidth: 5,
+  },
   form: { margin: 25, gap: theme.spacing(2) },
   addTo: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.sm,
     fontWeight: theme.typography.weights.semibold,
   },
   bikeName: {
-    color: theme.colors.primaryLight,
+    color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.md,
     fontWeight: theme.typography.weights.semibold,
   },
-  buttonsWrapper: { gap: 12, padding: 16 },
+  submitButton: { gap: 12, padding: 16, paddingTop: 0 },
 }));

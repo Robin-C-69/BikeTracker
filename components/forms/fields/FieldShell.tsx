@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { makeStyles } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
 
 type Props = {
   label: string;
@@ -21,7 +22,7 @@ export default function FieldShell({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>
+      <Text style={[styles.label, !helperText && styles.margin]}>
         {label}
         {isRequired ? <Text style={styles.required}> *</Text> : null}
       </Text>
@@ -42,6 +43,8 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.text.primary,
     fontWeight: theme.typography.weights.semibold,
     fontSize: theme.typography.sizes.md,
+  },
+  margin: {
     marginBottom: theme.spacing(0.5),
   },
   required: { color: theme.colors.text.error },
@@ -61,10 +64,10 @@ export const useInputStyles = makeStyles((theme) => ({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.background,
     borderWidth: 1.5,
-    borderColor: theme.colors.border.default,
-    borderRadius: 14,
+    borderColor: theme.colors.border.lighting,
+    borderRadius: theme.spacing(1.7),
     paddingHorizontal: theme.spacing(1.5),
   },
   focused: { borderColor: theme.colors.text.lighting },

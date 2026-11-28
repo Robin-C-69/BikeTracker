@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import FormField from "@/components/forms/fields/FormField";
 import { useCallback, useEffect, useState } from "react";
 import { MaintenanceType } from "@/database/models/MaintenanceTypeModel";
@@ -14,26 +14,25 @@ import {
   MaintenanceHistoryWithType,
 } from "@/database/models/MaintenanceHistoryModel";
 import { useMaintenanceHistory } from "@/hooks/useMaintenanceHistory";
-import { NotificationBar } from "@/components/common/NotificationBar";
 import { PieceWithDetails } from "@/database/models/PieceModel";
 import { initialCategoryMaintenanceLinks } from "@/database/seeds/initialData";
 import { DeleteModal } from "@/components/common/DeleteModal";
 import ChipField from "@/components/forms/fields/ChipField";
 import Button from "@/components/common/Button";
 import { makeStyles } from "@/hooks/useThemedStyles";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Text } from "@/components/common/Text";
 
 type Props = {
   piece: PieceWithDetails;
   historyEntry: MaintenanceHistoryWithType | undefined;
   onSuccess: () => void;
-  onCancel: () => void;
 };
 
 export const CreateHistoryEntryForm = ({
   piece,
   historyEntry,
   onSuccess,
-  onCancel,
 }: Props) => {
   const styles = useStyles();
   const { id: pieceId, name: pieceName, categoryId: pieceCategoryId } = piece;
@@ -153,12 +152,12 @@ export const CreateHistoryEntryForm = ({
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.form}>
-          <NotificationBar type="success">
+          <View style={styles.infoHeader}>
             <Text style={styles.addTo}>{t("Add to")}</Text>
             <Text style={styles.pieceName}>{pieceName}</Text>
-          </NotificationBar>
+          </View>
           <ChipField
             control={control}
             name={"maintenanceTypeId"}
@@ -189,7 +188,7 @@ export const CreateHistoryEntryForm = ({
           />
           <FormField control={control} name={"notes"} label={t("Notes")} />
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <View style={styles.buttonsWrapper}>
         <View style={styles.actionButtons}>
           <Button
@@ -206,7 +205,6 @@ export const CreateHistoryEntryForm = ({
             />
           )}
         </View>
-        <Button title={t("Cancel")} variant="outline" onPress={onCancel} />
       </View>
       {historyEntry && (
         <DeleteModal
@@ -224,13 +222,21 @@ const useStyles = makeStyles((theme) => ({
   container: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   form: { margin: 25, gap: theme.spacing(2) },
+  infoHeader: {
+    display: "flex",
+    backgroundColor: theme.colors.greenHint,
+    borderColor: theme.colors.border.lighting,
+    padding: 10,
+    borderRadius: 14,
+    borderLeftWidth: 5,
+  },
   addTo: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.sm,
     fontWeight: theme.typography.weights.semibold,
   },
   pieceName: {
-    color: theme.colors.primaryLight,
+    color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.md,
     fontWeight: theme.typography.weights.semibold,
   },

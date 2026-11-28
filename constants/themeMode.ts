@@ -12,6 +12,7 @@ const parse = (v: string | null): ThemeMode =>
   v === "light" || v === "dark" ? v : "system";
 
 function read(): ThemeMode {
+  return "light"
   try {
     return parse(Storage.getItemSync(KEY));
   } catch {
