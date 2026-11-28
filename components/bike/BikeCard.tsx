@@ -1,10 +1,14 @@
-import { Dimensions, Image, Text, View } from "react-native";
-import { useCallback } from "react";
+import { Dimensions, StyleSheet, View } from "react-native";
+import { ComponentRef, useRef } from "react";
 import { Bike } from "@/database/models/BikeModel";
 import { useTranslation } from "react-i18next";
-import { LinearGradient } from "expo-linear-gradient";
 import { usePieceCount } from "@/hooks/usePieceCount";
-import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { makeStyles } from "@/hooks/useThemedStyles";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurTargetView, BlurView } from "expo-blur";
+import { MaskedView } from "@/components/common/MaskedView";
+import { Text } from "@/components/common/Text";
 
 const PlaceholderImage = require("@/assets/images/bike.png");
 
@@ -17,51 +21,68 @@ interface BikeCardProps {
 
 export default function BikeCard({ bike, onPress }: BikeCardProps) {
   const styles = useStyles();
-  const theme = useTheme();
   const { t } = useTranslation();
   const pieceCount = usePieceCount(bike.id);
+  const blurTargetRef = useRef<ComponentRef<typeof BlurTargetView>>(null);
 
-  const brandAndModel = useCallback((bike: Bike) => {
-    if (bike.brand && bike.model) {
-      return `${bike.brand} • ${bike.model}`;
-    } else if (bike.brand) {
-      return bike.brand;
-    } else if (bike.model) {
-      return bike.model;
-    } else {
-      return "";
-    }
-  }, []);
+  const brandAndModel = (bike: Bike) => {
+    if (bike.brand && bike.model) return `${bike.brand} • ${bike.model}`;
+    return bike.brand || bike.model || "";
+  };
 
   return (
     <View style={styles.card} onTouchEnd={onPress}>
-      <View style={styles.imageContainer}>
+      <BlurTargetView ref={blurTargetRef} style={StyleSheet.absoluteFill}>
         <Image
           source={bike.imageUri ? { uri: bike.imageUri } : PlaceholderImage}
-          style={styles.image}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={200}
         />
-        <LinearGradient
-          style={styles.gradient}
-          colors={["transparent", "#12161270", theme.colors.surface]}
+      </BlurTargetView>
+      <MaskedView
+        style={styles.footerLayer}
+        pointerEvents="none"
+        maskElement={
+          <LinearGradient
+            colors={["transparent", "#000", "#000"]}
+            locations={[0, 0.6, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        }
+      >
+        <BlurView
+          blurTarget={blurTargetRef}
+          intensity={60}
+          tint="dark"
+          blurMethod="dimezisBlurViewSdk31Plus"
+          style={StyleSheet.absoluteFill}
         />
-      </View>
-      <View style={styles.nameBanner}>
-        <Text style={styles.name}>{bike.name}</Text>
-        {(bike.brand || bike.model) && (
-          <Text style={styles.modelBrand}>{brandAndModel(bike)}</Text>
-        )}
-      </View>
-      <View style={styles.detailsBanner}>
-        <View>
-          <Text style={styles.detailsName}>{t("Traveled distance")}</Text>
-          <Text style={styles.detailsValue}>
-            {bike.totalKm}
-            {t(" km")}
-          </Text>
+      </MaskedView>
+      <LinearGradient
+        colors={["transparent", "rgba(0,0,0,0.55)"]}
+        style={styles.footerLayer}
+        pointerEvents="none"
+      />
+      <View style={styles.content}>
+        <View style={styles.nameBanner}>
+          <Text style={styles.name}>{bike.name}</Text>
+          {(bike.brand || bike.model) && (
+            <Text style={styles.modelBrand}>{brandAndModel(bike)}</Text>
+          )}
         </View>
-        <View>
-          <Text style={styles.detailsName}>{t("Pieces")}</Text>
-          <Text style={styles.detailsValue}>{pieceCount}</Text>
+        <View style={styles.detailsBanner}>
+          <View>
+            <Text style={styles.detailsName}>{t("Traveled distance")}</Text>
+            <Text style={styles.detailsValue}>
+              {bike.totalKm}
+              {t(" km")}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.detailsName}>{t("Pieces")}</Text>
+            <Text style={styles.detailsValue}>{pieceCount}</Text>
+          </View>
         </View>
       </View>
     </View>
@@ -74,39 +95,29 @@ const useStyles = makeStyles((theme) => ({
     height: SCREEN_WIDTH * 0.75,
     marginBottom: theme.spacing(1.5),
     marginTop: theme.spacing(1.5),
-    backgroundColor: theme.colors.surface,
-    borderRadius: 4,
-    borderColor: theme.colors.border.default,
-    borderWidth: 1,
+    borderRadius: theme.spacing(2),
     overflow: "hidden",
+    ...theme.shadows.md,
   },
-  imageContainer: {
-    flex: 1,
-    width: "100%",
-    height: "100%",
-  },
-  image: {
-    flex: 4,
-    width: "100%",
-    marginBottom: 0,
-    opacity: 0.6,
-  },
-  gradient: {
+  footerLayer: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: theme.spacing(25),
+    height: "55%",
+  },
+  content: {
+    flex: 1,
+    justifyContent: "flex-end",
+    padding: theme.spacing(0.5),
+    gap: theme.spacing(1),
   },
   nameBanner: {
-    textAlign: "center",
-    textAlignVertical: "center",
     marginTop: theme.spacing(-7.5),
     marginLeft: theme.spacing(1.5),
-    marginBottom: theme.spacing(1),
   },
   name: {
-    color: theme.colors.text.primary,
+    color: theme.colors.text.secondary,
     fontSize: theme.typography.sizes.lg,
     fontWeight: theme.typography.weights.bold,
   },
@@ -116,7 +127,6 @@ const useStyles = makeStyles((theme) => ({
     fontSize: theme.typography.sizes.sm,
     color: theme.colors.text.secondary,
   },
-  divider: { width: "95%", alignSelf: "center" },
   detailsBanner: {
     marginBottom: theme.spacing(1.5),
     marginLeft: theme.spacing(1.5),
@@ -124,13 +134,13 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     gap: theme.spacing(5),
   },
+  detailsName: {
+    fontSize: theme.typography.sizes.sm,
+    color: theme.colors.text.tertiary,
+  },
   detailsValue: {
     fontSize: theme.typography.sizes.lg,
     fontWeight: theme.typography.weights.semibold,
-    color: theme.colors.text.primary,
-  },
-  detailsName: {
-    fontSize: theme.typography.sizes.sm,
     color: theme.colors.text.secondary,
   },
 }));

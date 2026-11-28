@@ -1,37 +1,59 @@
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import CreatePieceForm from "@/components/forms/CreatePieceForm";
-import { NativeStackScreenProps } from "expo-router/native-stack";
-import { PieceStackParamList } from "@/navigators/PieceNavigator";
-import { CREATE_PIECE, UPDATE_PIECE } from "@/constants/tabNames";
 import { makeStyles } from "@/hooks/useThemedStyles";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { usePieceStore } from "@/stores/pieceStore";
+import { useBikeContext } from "@/context/BikeContext";
+import { Text } from "@/components/common/Text";
 
-type Props =
-  | NativeStackScreenProps<PieceStackParamList, typeof CREATE_PIECE>
-  | NativeStackScreenProps<PieceStackParamList, typeof UPDATE_PIECE>;
-
-export const CreatePieceView = ({ navigation, route }: Props) => {
+export const CreatePieceView = () => {
   const styles = useStyles();
-  const { bikeId, bikeName } = route.params;
+  const router = useRouter();
+  const { bikes } = useBikeContext();
 
-  const isPiecePresent = route.params && "piece" in route.params;
-  const piece = isPiecePresent ? route.params.piece : undefined;
+  const { bikeId, pieceId } = useLocalSearchParams<{
+    bikeId: string;
+    pieceId?: string;
+  }>();
 
-  const onPieceCreated = async () => {
-    navigation.goBack();
-  };
+  const bikeIdNum = Number(bikeId);
+  const isUpdate = pieceId !== undefined;
+  const bike = bikes.find((b) => b.id === bikeIdNum);
 
-  const onCancel = () => {
-    navigation.goBack();
-  };
+  const piece = usePieceStore((state) =>
+    isUpdate
+      ? state.pieces[bikeIdNum]?.find((p) => p.id === Number(pieceId))
+      : undefined,
+  );
+  const isLoading = usePieceStore((state) => state.loading[bikeIdNum] ?? false);
+  const hasLoaded = usePieceStore(
+    (state) => state.pieces[bikeIdNum] !== undefined,
+  );
+
+  // The form reads defaultValues once and infers update mode from `piece`,
+  // so it must not mount in update mode before the piece is available.
+  if (isUpdate && !piece) {
+    if (isLoading || !hasLoaded) {
+      return (
+        <View style={[styles.container, styles.center]}>
+          <ActivityIndicator size="large" />
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.error}>Piece not found</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <CreatePieceForm
-        bikeId={bikeId}
-        bikeName={bikeName}
+        bikeId={bikeIdNum}
+        bikeName={bike?.name}
         piece={piece}
-        onSuccess={onPieceCreated}
-        onCancel={onCancel}
+        onSuccess={() => router.back()}
       />
     </View>
   );
@@ -42,4 +64,6 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.background,
     flex: 1,
   },
+  center: { justifyContent: "center", alignItems: "center" },
+  error: { color: theme.colors.error },
 }));

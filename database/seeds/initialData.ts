@@ -10,7 +10,7 @@ const initialTypes: CreatePieceType[] = [
   },
   { name: "Braking", description: "Braking system components" },
   {
-    name: "Wheel",
+    name: "Wheels",
     description: "Wheels, tires, and related components",
   },
   { name: "Suspension", description: "Suspension and shock components" },

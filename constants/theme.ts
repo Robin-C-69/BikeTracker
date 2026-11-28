@@ -4,7 +4,7 @@ export type ColorScheme = "light" | "dark";
 
 const darkColors = {
   primary: "#22b383",
-  primaryLight: "#00ff66",
+  primaryLight: "#5A189A",
   primaryDark: "#007d51",
   background: "#090b09", //0B1924
   surface: "#121612",
@@ -16,15 +16,14 @@ const darkColors = {
   success: "#22c55e",
   greenHint: "rgba(34, 179, 131, 0.08)",
 
-  onPrimary: "#ffffff", // text on primary/danger buttons and selected chips
   chip: "#2d333a",
   chipText: "#ffffff",
 
   text: {
     primary: "#ffffff",
-    secondary: "#8B998B",
+    secondary: "#ececec",
     tertiary: "#888888",
-    lighting: "#00ff66",
+    lighting: "#7B2CBF",
     disabled: "#666666",
     error: "#ff453a",
   },
@@ -37,34 +36,34 @@ const darkColors = {
 };
 
 const lightColors = {
-  primary: "#22b383",
-  primaryLight: "#00ff66",
+  primary: "#FFFFFF",
+  primaryLight: "#5A189A",
   primaryDark: "#007d51",
-  background: "#FFF",
-  surface: "#AAA  ",
+  background: "#F2F5F3",
+  surface: "#FFFFFF",
   surfaceVariant: "#00FF660D",
   error: "#ff4444",
   errorDark: "#FF453A1A",
   warning: "#ff9800",
   warningDark: "rgba(255, 193, 7, 0.08)",
   success: "#22c55e",
-  greenHint: "rgba(34, 179, 131, 0.08)",
+  greenHint: "rgba(123, 44, 191, 0.08)",
 
-  onPrimary: "#ffffff", // text on primary/danger buttons and selected chips
   chip: "#2d333a",
   chipText: "#ffffff",
 
   text: {
-    primary: "#ffffff",
-    secondary: "#8B998B",
-    tertiary: "#888888",
-    lighting: "#00ff66",
+    primary: "#121612",
+    secondary: "#ececec",
+    tertiary: "#8e959c",
+    lighting: "#7B2CBF",
     disabled: "#666666",
     error: "#ff453a",
   },
   border: {
-    default: "#233323",
-    lighting: "#00ff6630",
+    default: "#d9d3e2",
+    primary: "#121612",
+    lighting: "#5A189A",
     error: "#ff4444",
     disabled: "#888888",
   },
@@ -88,6 +87,9 @@ const typography = {
     medium: "500" as const,
     semibold: "600" as const,
     bold: "700" as const,
+  },
+  fonts: {
+    regular: "DMSans",
   },
 };
 
@@ -123,12 +125,11 @@ const shadows = {
   },
 };
 
-const base = {spacing, typography, borderRadius, shadows};
+const base = { spacing, typography, borderRadius, shadows };
 
 const themes = {
   light: { colors: lightColors, ...base },
-  dark: { colors: darkColors, ...base }
+  dark: { colors: darkColors, ...base },
 };
 
 export const getTheme = (scheme: ColorScheme) => themes[scheme];
-export type Theme = typeof themes.dark;

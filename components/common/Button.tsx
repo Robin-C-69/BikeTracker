@@ -2,10 +2,11 @@ import {
   ActivityIndicator,
   Pressable,
   StyleProp,
-  Text,
   ViewStyle,
 } from "react-native";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
+
 
 type Props = {
   title: string;
@@ -45,7 +46,7 @@ export default function Button({
     >
       {loading ? (
         <ActivityIndicator
-          color={isOutline ? theme.colors.primary : theme.colors.onPrimary}
+          color={isOutline ? theme.colors.primary : theme.colors.primary}
         />
       ) : (
         <Text style={[styles.text, isOutline && styles.textOutline]}>
@@ -64,13 +65,14 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  solid: { backgroundColor: theme.colors.primary },
+  solid: { backgroundColor: theme.colors.primaryLight },
   danger: { backgroundColor: theme.colors.error },
   outline: { borderWidth: 1, borderColor: theme.colors.primary },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
   text: {
-    color: theme.colors.onPrimary,
+    // color: theme.colors.text.secondary,
+    color: theme.colors.primary,
     fontWeight: theme.typography.weights.bold,
     fontSize: theme.typography.sizes.md,
   },

@@ -9,7 +9,6 @@ import {
   Animated,
   LayoutChangeEvent,
   StyleProp,
-  Text,
   TextStyle,
   TouchableOpacity,
   View,
@@ -17,6 +16,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
 
 // ─── Context ────────────────────────────────────────────────────────────────
 

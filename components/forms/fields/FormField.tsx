@@ -5,13 +5,14 @@ import {
   Path,
   RegisterOptions,
 } from "react-hook-form";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import DateFormField from "@/components/forms/fields/DateFormField";
 import { useState } from "react";
 import FieldShell, {
   useInputStyles,
 } from "@/components/forms/fields/FieldShell";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
 
 type BaseFieldProps<T extends FieldValues> = {
   control: Control<T>;

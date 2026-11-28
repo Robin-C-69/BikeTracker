@@ -1,0 +1,1 @@
+export {PieceDetailsView as default} from "@/views/piece/PieceDetailsView"
