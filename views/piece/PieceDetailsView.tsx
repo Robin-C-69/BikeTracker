@@ -141,7 +141,7 @@ export const PieceDetailsContent = ({ piece }: { piece: PieceWithDetails }) => {
             <Text style={styles.statValue}>
               {kmWithPiece != null ? `${kmWithPiece}${t(" km")}` : "-"}
             </Text>
-            <Text style={styles.statName}>{t("Distance with this piece")}</Text>
+            <Text style={styles.statName}>{t("With this piece")}</Text>
           </View>
         </View>
       </View>
@@ -161,12 +161,10 @@ export const PieceDetailsContent = ({ piece }: { piece: PieceWithDetails }) => {
         ) : (
           <>
             <View style={styles.historyContainer}>
-              <View>
                 <Text style={styles.historyLabel}>{t("History")}</Text>
                 <Text style={styles.historySubLabel}>
                   {maintenanceHistory.length} {t("Interventions")}
                 </Text>
-              </View>
             </View>
             <PieceHistory piece={piece} history={maintenanceHistory} />
           </>
@@ -269,7 +267,7 @@ const useStyles = makeStyles((theme) => ({
   },
   historySubLabel: {
     color: theme.colors.text.tertiary,
-    fontSize: theme.typography.sizes.sm,
+    fontSize: theme.typography.sizes.md,
   },
   center: { alignItems: "center", justifyContent: "center" },
   error: { color: theme.colors.error },

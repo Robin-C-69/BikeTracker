@@ -16,7 +16,6 @@ import {
 import { useMaintenanceHistory } from "@/hooks/useMaintenanceHistory";
 import { PieceWithDetails } from "@/database/models/PieceModel";
 import { initialCategoryMaintenanceLinks } from "@/database/seeds/initialData";
-import { DeleteModal } from "@/components/common/DeleteModal";
 import ChipField from "@/components/forms/fields/ChipField";
 import Button from "@/components/common/Button";
 import { makeStyles } from "@/hooks/useThemedStyles";
@@ -38,14 +37,12 @@ export const CreateHistoryEntryForm = ({
   const { id: pieceId, name: pieceName, categoryId: pieceCategoryId } = piece;
   const { db } = useDatabase();
   const { t } = useTranslation();
-  const { createHistoryEntry, updateHistoryEntry, deleteHistoryEntry } =
-    useMaintenanceHistory();
+  const { createHistoryEntry, updateHistoryEntry } = useMaintenanceHistory();
 
   const [maintenanceTypes, setMaintenanceTypes] = useState<MaintenanceType[]>(
     [],
   );
   const [isLoading, setIsLoading] = useState(true);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const isUpdate = !!historyEntry;
 
@@ -114,15 +111,6 @@ export const CreateHistoryEntryForm = ({
       Alert.alert("Error", `Failed to add history entry: ${e}`);
     }
   };
-
-  const onDelete = useCallback(
-    async (id: number) => {
-      await deleteHistoryEntry(pieceId, id);
-      setShowDeleteModal(false);
-      onSuccess?.();
-    },
-    [deleteHistoryEntry, onSuccess, pieceId],
-  );
 
   useEffect(() => {
     const loadData = async () => {
@@ -196,24 +184,8 @@ export const CreateHistoryEntryForm = ({
             onPress={handleSubmit(onSubmit)}
             style={styles.saveButton}
           />
-          {isUpdate && (
-            <Button
-              title={t("Delete")}
-              variant="danger"
-              onPress={() => setShowDeleteModal(true)}
-              style={styles.deleteButton}
-            />
-          )}
         </View>
       </View>
-      {historyEntry && (
-        <DeleteModal
-          text={t("delete_history_entry_confirmation")}
-          onClick={() => onDelete(historyEntry.id)}
-          showDeleteModal={showDeleteModal}
-          setShowDeleteModal={setShowDeleteModal}
-        />
-      )}
     </View>
   );
 };
