@@ -16,6 +16,8 @@ import ChipField from "@/components/forms/fields/ChipField";
 import Button from "@/components/common/Button";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/common/Text";
+import SelectField from "@/components/forms/fields/SelectField";
+import { PIECE_TYPES_TABLE_NAME } from "@/database/migrations/tables";
 
 type Props = {
   bikeId: number;
@@ -35,6 +37,9 @@ export default function CreatePieceForm({
   const { db } = useDatabase();
   const { createPiece, updatePiece } = usePieceMutations();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [pieceTypes, setPieceTypes] = useState<{ id: number; name: string }[]>(
+    [],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const { t } = useTranslation();
 
@@ -58,6 +63,21 @@ export default function CreatePieceForm({
       installKm: piece?.installKm ?? undefined,
     },
   });
+
+  const typeLabels = new Map(
+    pieceTypes.map((type) => [
+      type.id,
+      t(`types.${type.name}`, { defaultValue: type.name }),
+    ]),
+  );
+  // Triées par type pour que la liste soit regroupée par sections.
+  const categoryOptions = [...categories]
+    .sort((a, b) => a.typeId - b.typeId)
+    .map((category) => ({
+      value: category.id,
+      label: t(`categories.${category.name}`, { defaultValue: category.name }),
+      group: typeLabels.get(category.typeId),
+    }));
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     if (!db) {
@@ -91,9 +111,16 @@ export default function CreatePieceForm({
       try {
         if (!db) return;
         const categoryRepo = new PieceCategoryRepository(db);
-        const categoriesData = await categoryRepo.findAll();
+        // const categoriesData = await categoryRepo.findAll();
+        const [categoriesData, typesData] = await Promise.all([
+          categoryRepo.findAll(),
+          db.getAllAsync<{ id: number; name: string }>(
+            `SELECT id, name FROM ${PIECE_TYPES_TABLE_NAME} ORDER BY id`,
+          ),
+        ]);
 
         setCategories(categoriesData);
+        setPieceTypes(typesData)
       } catch (e) {
         console.error("Failed to load types or categories", e);
         Alert.alert("Error", "Failed to load types or categories");
@@ -133,17 +160,14 @@ export default function CreatePieceForm({
             label={t("Description")}
             placeholder={t("Description")}
           />
-          <ChipField
+          <SelectField
             control={control}
             name={"categoryId"}
             label={t("Category")}
+            placeholder={t("Select a category")}
             isRequired={true}
-            options={categories.map((category) => ({
-              value: category.id,
-              label: t(`categories.${category.name}`, {
-                defaultValue: category.name,
-              }),
-            }))}
+            options={categoryOptions}
+            isSearchable={true}
           />
           <FormField
             control={control}

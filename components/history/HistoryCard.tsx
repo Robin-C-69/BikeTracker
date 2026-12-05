@@ -6,6 +6,7 @@ import React, { useCallback } from "react";
 import { formatDateToHumanString } from "@/components/utils/stringFormatting";
 import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
 import { Text } from "@/components/common/Text";
+import { Ionicons } from "@expo/vector-icons";
 
 type HistoryCardProps = {
   historyEntry: MaintenanceHistoryWithType;
@@ -45,27 +46,27 @@ export const HistoryCard = ({
         android_ripple={{ color: theme.colors.border.default }}
         onPress={onClick}
       >
-        <View>
-          <View style={styles.cardHeader}>
-            <View style={styles.headerInfos}>
-              <Text style={styles.name}>
-                {t(`maintenance_type.${historyEntry.maintenanceType.name}`)}
-              </Text>
-              {historyEntry.notes && (
-                <Text style={styles.notes}>{historyEntry.notes}</Text>
-              )}
-            </View>
-            <View>
-              <Text style={styles.date}>{dateDone()}</Text>
-            </View>
+        <View style={styles.cardHeader}>
+          <View style={styles.headerInfos}>
+            <Text style={styles.name}>
+              {t(`maintenance_type.${historyEntry.maintenanceType.name}`)}
+            </Text>
+            {historyEntry.notes && (
+              <Text style={styles.notes}>{historyEntry.notes}</Text>
+            )}
           </View>
-          <Divider />
-          <View>
-            <Text style={styles.bikeKmLabel}>{t("Bike km")}</Text>
+          <Ionicons name="chevron-forward" size={18} style={styles.chevron} />
+        </View>
+        <Divider />
+        <View style={styles.infosContainer}>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoLabel}>{t("Date")}</Text>
+            <Text style={styles.infoValue}>{dateDone()}</Text>
           </View>
-          <View>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoLabel}>{t("Bike km")}</Text>
             <Text
-              style={styles.bikeKmValue}
+              style={styles.infoValue}
             >{`${historyEntry.kmAtMaintenance} km`}</Text>
           </View>
         </View>
@@ -137,17 +138,23 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.md,
   },
-  date: {
+  chevron: {
     color: theme.colors.text.tertiary,
-    fontSize: theme.typography.sizes.sm,
   },
+  infosContainer: {
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    alignItems: "center",
+  },
+  infoContent: { flexGrow: 1 },
   bikeKm: {
     display: "flex",
   },
-  bikeKmLabel: {
+  infoLabel: {
     color: theme.colors.text.tertiary,
   },
-  bikeKmValue: {
+  infoValue: {
     color: theme.colors.text.primary,
+    fontWeight: theme.typography.weights.semibold,
   },
 }));

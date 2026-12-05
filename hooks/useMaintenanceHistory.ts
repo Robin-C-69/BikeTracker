@@ -58,7 +58,7 @@ export const useMaintenanceHistory = () => {
 
   const deleteHistoryEntry = useCallback(
     async (pieceId: number, historyEntryId: number) => {
-      if (!maintenanceHistoryService) return;
+      if (!maintenanceHistoryService) return false;
       const { error } = await maintenanceHistoryService.deleteHistoryEntry({
         id: historyEntryId,
       });
@@ -66,6 +66,7 @@ export const useMaintenanceHistory = () => {
       if (!error) {
         removeOneHistoryEntryForAPiece(pieceId, historyEntryId);
       }
+      return !error;
     },
     [maintenanceHistoryService, removeOneHistoryEntryForAPiece],
   );

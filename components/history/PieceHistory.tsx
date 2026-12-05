@@ -21,7 +21,7 @@ export const PieceHistory = ({
   const router = useRouter();
 
   const onClick = (historyEntry: MaintenanceHistoryWithType) => {
-    router.push(routes.editHistory(piece.bikeId, piece.id, historyEntry.id));
+    router.push(routes.historyDetail(piece.bikeId, piece.id, historyEntry.id));
   };
 
   return (

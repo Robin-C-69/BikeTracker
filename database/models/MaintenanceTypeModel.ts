@@ -5,6 +5,7 @@ export type MaintenanceType = {
   id: number;
   name: string;
   description: string;
+  // Either this maintenance is mandatory for the bike's life
   isCritical: boolean;
 };
 

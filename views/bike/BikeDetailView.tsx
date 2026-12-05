@@ -32,8 +32,6 @@ type PieceGroup = {
   pieces: PieceWithDetails[];
 };
 
-const EXPAND_ALL_THRESHOLD = 6;
-
 const groupByType = (pieces: PieceWithDetails[]): PieceGroup[] => {
   const groups = new Map<number, PieceGroup>();
   for (const piece of pieces) {
@@ -69,9 +67,7 @@ export default function BikeDetailView() {
 
   const defaultOpen = useMemo(() => {
     if (!groups || !pieces) return [];
-    const open =
-      pieces.length <= EXPAND_ALL_THRESHOLD ? groups : groups.slice(0, 1);
-    return open.map((g) => String(g.typeId));
+    return groups.map((g) => String(g.typeId));
   }, [groups, pieces]);
 
   // const sortedPieces = useMemo(

@@ -36,4 +36,12 @@ export const routes = {
       historyId: String(historyId),
     },
   }),
+  historyDetail: (bikeId: number, pieceId: number, historyId: number): Href => ({
+    pathname: "/bike/[bikeId]/piece/[pieceId]/history/[historyId]",
+    params: {
+      bikeId: String(bikeId),
+      pieceId: String(pieceId),
+      historyId: String(historyId),
+    }
+  })
 };
