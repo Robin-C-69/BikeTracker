@@ -179,7 +179,7 @@ export default function CreatePieceForm({
             control={control}
             name={"installKm"}
             label={t("bike_mileage_at_install")}
-            placeholder={"Eg: 0, 1500, 30000..."}
+            placeholder={"Ex: 0, 1500, 30000..."}
             endText={"km"}
             type={"numeric"}
           />
@@ -200,7 +200,7 @@ const useStyles = makeStyles((theme) => ({
   scrollContent: { flexGrow: 1 },
   infoHeader: {
     display: "flex",
-    backgroundColor: theme.colors.greenHint,
+    backgroundColor: theme.colors.surfaceVariant,
     borderColor: theme.colors.border.lighting,
     padding: 10,
     borderRadius: 14,

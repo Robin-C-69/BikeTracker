@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { BikeProvider } from "@/context/BikeContext";
 import CustomHeader from "@/components/common/CustomHeader";
+import { AppDrawerProvider } from "@/components/common/AppDrawer";
 
 SplashScreen.preventAutoHideAsync();
 loadThemeMode();
@@ -96,8 +97,10 @@ export default function RootLayout() {
   return (
     <DatabaseProvider>
       <KeyboardProvider>
-        <SystemBarsTheme />
-        <Navigation />
+        <AppDrawerProvider>
+          <SystemBarsTheme />
+          <Navigation />
+        </AppDrawerProvider>
       </KeyboardProvider>
     </DatabaseProvider>
   );

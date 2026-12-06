@@ -1,35 +1,33 @@
-// import { Theme } from "expo-router";
-
 export type ColorScheme = "light" | "dark";
 
 const darkColors = {
-  primary: "#22b383",
+  primary: "#FFFFFF",
   primaryLight: "#5A189A",
-  primaryDark: "#007d51",
-  background: "#090b09", //0B1924
-  surface: "#121612",
-  surfaceVariant: "#00FF660D",
+  background: "#0B090D",
+  surface: "#0a0a0a",
+  surfaceVariant: "rgba(123, 44, 191, 0.08)",
   error: "#ff4444",
   errorDark: "#FF453A1A",
   warning: "#ff9800",
   warningDark: "rgba(255, 193, 7, 0.08)",
   success: "#22c55e",
-  greenHint: "rgba(34, 179, 131, 0.08)",
 
   chip: "#2d333a",
   chipText: "#ffffff",
 
+  cardShadow: "1px 1px 5px 0px rgba(123,44,191,0.5)",
+
   text: {
-    primary: "#ffffff",
+    primary: "#e6e6e6",
     secondary: "#ececec",
-    tertiary: "#888888",
+    tertiary: "#8e959c",
     lighting: "#7B2CBF",
     disabled: "#666666",
     error: "#ff453a",
   },
   border: {
-    default: "#233323",
-    lighting: "#00ff6630",
+    default: "#4e3a67",
+    lighting: "#5A189A",
     error: "#ff4444",
     disabled: "#888888",
   },
@@ -38,19 +36,19 @@ const darkColors = {
 const lightColors = {
   primary: "#FFFFFF",
   primaryLight: "#5A189A",
-  primaryDark: "#007d51",
   background: "#F2F5F3",
   surface: "#FFFFFF",
-  surfaceVariant: "#00FF660D",
+  surfaceVariant: "rgba(123, 44, 191, 0.08)",
   error: "#ff4444",
   errorDark: "#FF453A1A",
   warning: "#ff9800",
   warningDark: "rgba(255, 193, 7, 0.08)",
   success: "#22c55e",
-  greenHint: "rgba(123, 44, 191, 0.08)",
 
   chip: "#2d333a",
   chipText: "#ffffff",
+
+  cardShadow: "0px 1px 3px 0px rgba(0,0,0,0.12)",
 
   text: {
     primary: "#121612",
@@ -62,7 +60,6 @@ const lightColors = {
   },
   border: {
     default: "#d9d3e2",
-    primary: "#121612",
     lighting: "#5A189A",
     error: "#ff4444",
     disabled: "#888888",

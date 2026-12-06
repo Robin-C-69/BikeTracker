@@ -27,10 +27,6 @@ export const HistoryCard = ({
     return formatDateToHumanString(historyEntry.date);
   }, [historyEntry.date]);
 
-  // const formatBikeKm = useCallback(() => {
-  //   return `${t("Bike km")} : ${historyEntry.kmAtMaintenance} km`;
-  // }, [historyEntry.kmAtMaintenance, t]);
-
   return (
     <View style={styles.container}>
       <View style={styles.timelineContainer}>
@@ -118,7 +114,7 @@ const useStyles = makeStyles((theme) => ({
     padding: theme.spacing(1.5),
     borderColor: theme.colors.border.default,
     marginBottom: theme.spacing(1.5),
-    boxShadow: "0px 1px 3px 0px rgba(0,0,0,0.12)",
+    boxShadow: theme.colors.cardShadow,
   },
   cardHeader: {
     flexDirection: "row",

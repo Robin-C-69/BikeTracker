@@ -35,7 +35,7 @@ export default function BikeListView() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader>
+      <CustomHeader showDrawer={true}>
         <Text style={styles.title}>{t("My bikes")}</Text>
       </CustomHeader>
       <ScrollView

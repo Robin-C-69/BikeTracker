@@ -358,7 +358,6 @@ export default function SelectField<T extends FieldValues>({
 }
 
 const useStyles = makeStyles((theme) => ({
-  // Champ fermé (le cadre vient de useInputStyles, comme FormField)
   field: { minHeight: 56, paddingVertical: theme.spacing(1) },
   fieldText: { flex: 1 },
   value: {
@@ -374,8 +373,6 @@ const useStyles = makeStyles((theme) => ({
     fontSize: theme.typography.sizes.md,
   },
   icon: { color: theme.colors.text.tertiary },
-
-  // Feuille
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
@@ -431,8 +428,6 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: theme.spacing(1),
     gap: theme.spacing(1),
   },
-
-  // Liste
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",

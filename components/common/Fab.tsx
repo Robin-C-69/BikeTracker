@@ -54,7 +54,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.primaryLight,
   },
   icon: {
-    color: theme.colors.surface,
+    color: theme.colors.primary,
   },
   iconPressed: {
     color: theme.colors.primaryLight,
