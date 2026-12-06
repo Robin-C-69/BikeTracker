@@ -196,7 +196,7 @@ const useStyles = makeStyles((theme) => ({
   form: { margin: 25, gap: theme.spacing(2) },
   infoHeader: {
     display: "flex",
-    backgroundColor: theme.colors.greenHint,
+    backgroundColor: theme.colors.surfaceVariant,
     borderColor: theme.colors.border.lighting,
     padding: 10,
     borderRadius: 14,

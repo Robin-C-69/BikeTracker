@@ -1,6 +1,7 @@
 {
   "Add": "Ajouter",
   "Add a maintenance": "Ajouter un entretien",
+  "Add a photo": "Ajouter une photo",
   "Add bike": "Ajouter un vélo",
   "Add piece": "Ajouter une pièce",
   "Add the first maintenance to start tracking history": "Ajoute un premier entretien pour commencer l'historique de suivi",
@@ -29,7 +30,7 @@
   "Delete": "Supprimer",
   "Delete bike": "Supprimer le vélo",
   "delete_bike_confirmation": "Etes-vous sûr de supprimer le vélo: {{bike}} ?",
-  "delete_history_entry_confirmation": "Etes-vous sûr de supprimer cette entrée d'historique ?",
+  "delete_maintenance_confirmation": "Etes-vous sûr de supprimer cet entretien: {{type}} ?",
   "Delete maintenance": "Supprimer l'entretien",
   "Delete piece": "Supprimer la pièce",
   "delete_piece_confirmation": "Etes-vous sûr de supprimer la pièce: {{piece}} ?",
@@ -40,6 +41,7 @@
   "field_required": "Ce champ est requis",
   "Follow your bikes lifecycle": "Suivez le cycle de vie de vos vélos",
   "History": "Historique",
+  "Home": "Accueil",
   "If you don't know the exact one, an estimation is enough": "Si vous ne connaissez pas le kilométrage exact, une estimation suffit",
   "Interventions": "Interventions",
   "Installed": "Installation",
@@ -58,6 +60,7 @@
   "mileage_required": "Le kilométrage est requis",
   "Model": "Modèle",
   "My bikes": "Mes vélos",
+  "My super bike": "Mon super vélo",
   "Name": "Nom",
   "Name is required": "Le nom est requis",
   "Next action": "Prochaine action",
@@ -70,14 +73,24 @@
   "Odometer": "Odomètre",
   "Pieces": "Pièces",
   "Piece details": "Détails de la pièce",
+  "Search": "Rechercher",
+  "Select a category": "Selectionne une catégorie",
+  "Settings": "Paramètres",
   "Since installation": "Depuis l'installation",
   "Since previous {{type}}": "Depuis {{type}}",
+  "Theme": "Thème",
   "Traveled distance": "Distance parcourue",
   "Update": "Modifier",
   "Update bike": "Modifier le vélo",
   "Update maintenance": "Modifier l'entretien",
   "Updating...": "Mise à jour...",
   "With this piece": "Avec cette pièce",
+
+  "theme": {
+    "dark": "Sombre",
+    "light": "Clair",
+    "system": "Système"
+  },
 
   "age": {
     "days_one": "{{count}} jour",

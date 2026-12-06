@@ -1,6 +1,7 @@
 {
   "Add": "Add",
   "Add a maintenance": "Add a maintenance",
+  "Add a photo": "Add a photo",
   "Add bike": "Add bike",
   "Add piece": "Add piece",
   "Add the first maintenance to start tracking history": "Add the first maintenance to start tracking history",
@@ -29,7 +30,7 @@
   "Delete": "Delete",
   "Delete bike": "Delete bike",
   "delete_bike_confirmation": "Are you sure to delete the bike: {{bike}} ?",
-  "delete_history_entry_confirmation": "Are you sure to delete this history entry ?",
+  "delete_maintenance_confirmation": "Are you sure to delete this maintenance: {{type}} ?",
   "Delete maintenance": "Delete maintenance",
   "Delete piece": "Delete piece",
   "delete_piece_confirmation": "Are you sure to delete the piece: {{piece}} ?",
@@ -40,6 +41,7 @@
   "field_required": "This field is required",
   "Follow your bikes lifecycle": "Follow your bikes lifecycle",
   "History": "History",
+  "Home": "Home",
   "If you don't know the exact one, an estimation is enough": "If you don't know the exact one, an estimation is enough",
   "Interventions": "Interventions",
   "Installed": "Installed",
@@ -58,6 +60,7 @@
   "mileage_required": "The mileage is required",
   "Model": "Model",
   "My bike": "My bikes",
+  "My super bike": "My super bike",
   "Name": "Name",
   "Name is required": "Name is required",
   "Next action": "Next action",
@@ -70,14 +73,24 @@
   "Odometer": "Odometer",
   "Pieces": "Pieces",
   "Piece details": "Piece details",
+  "Search": "Search",
+  "Select a category": "Select a category",
+  "Settings": "Settings",
   "Since installation": "Since installation",
   "Since previous {{type}}": "Since previous",
+  "Theme": "Theme",
   "Traveled distance": "Traveled distance",
   "Update": "Update",
   "Update bike": "Update bike",
   "Update maintenance": "Update maintenance",
   "Updating...": "Updating...",
   "With this piece": "With this piece",
+
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
 
   "age": {
     "days_one": "{{count}} day",

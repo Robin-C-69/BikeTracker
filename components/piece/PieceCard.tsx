@@ -128,7 +128,7 @@ const useStyles = makeStyles((theme) => ({
     padding: theme.spacing(1.5),
     gap: theme.spacing(1),
     overflow: "hidden",
-    boxShadow: "0px 1px 3px 0px rgba(0,0,0,0.12)",
+    boxShadow: theme.colors.cardShadow,
   },
   topRow: {
     flexDirection: "row",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Appearance } from "react-native";
 import Storage from "expo-sqlite/kv-store";
+import { create } from "zustand/react";
 
 export type ThemeMode = "light" | "dark" | "system";
 const KEY = "theme-mode";
@@ -12,7 +13,7 @@ const parse = (v: string | null): ThemeMode =>
   v === "light" || v === "dark" ? v : "system";
 
 function read(): ThemeMode {
-  return "light"
+  // return "light"
   try {
     return parse(Storage.getItemSync(KEY));
   } catch {
@@ -25,18 +26,20 @@ export async function loadThemeMode() {
   apply(read());
 }
 
-// for the settings screen
-//For later use when the user will be able to choose its color theme
-export function useThemeMode() {
-  const [mode, setModeState] = useState<ThemeMode>(read);
+type ThemeModeState = {
+  mode: ThemeMode;
+  setMode: (mode: ThemeMode) => void;
+};
 
-  const setMode = (m: ThemeMode) => {
-    setModeState(m);
-    apply(m);
+// One shared store: every component that calls useThemeMode() stays in sync.
+// The initial value is read synchronously from storage when the module loads.
+export const useThemeMode = create<ThemeModeState>((set) => ({
+  mode: read(),
+  setMode: (mode) => {
+    apply(mode);
     try {
-      Storage.setItemSync(KEY, m);
+      Storage.setItemSync(KEY, mode);
     } catch {}
-  };
-
-  return { mode, setMode };
-}
+    set({ mode });
+  },
+}));

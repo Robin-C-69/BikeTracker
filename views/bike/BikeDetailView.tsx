@@ -70,11 +70,6 @@ export default function BikeDetailView() {
     return groups.map((g) => String(g.typeId));
   }, [groups, pieces]);
 
-  // const sortedPieces = useMemo(
-  //   () => (pieces ? sortedByType(pieces) : null),
-  //   [pieces],
-  // );
-
   const brandAndModel = useCallback((bike: Bike) => {
     if (bike.brand && bike.model) {
       return `${bike.brand} • ${bike.model}`;
@@ -353,7 +348,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.text.tertiary,
   },
   groupContent: {
-    gap: theme.spacing(1),
+    gap: theme.spacing(1.5),
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(2),
     paddingHorizontal: theme.spacing(1),

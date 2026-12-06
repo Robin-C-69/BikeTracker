@@ -281,11 +281,6 @@ const useStyles = makeStyles((theme) => ({
   triggerContent: {
     flex: 1,
   },
-  // defaultChevron: {
-  //   fontSize: 16,
-  //   color: theme.colors.text.tertiary,
-  //   marginLeft: 8,
-  // },
   contentWrapper: {
     overflow: "hidden",
   },

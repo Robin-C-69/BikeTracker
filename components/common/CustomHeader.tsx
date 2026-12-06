@@ -1,17 +1,12 @@
 import React, { useState } from "react";
-import { Modal, Pressable,  TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "expo-router";
 import { makeStyles } from "@/hooks/useThemedStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { Text } from "@/components/common/Text";
-
-interface ActionButtonProps {
-  label: string;
-  onPress: () => void;
-  visible?: boolean;
-}
+import {useAppDrawer} from "@/components/common/AppDrawer"
 
 interface HeaderMenuItem {
   label: string;
@@ -25,7 +20,7 @@ interface CustomHeaderProps {
   subtitle?: string;
   showBackButton?: boolean;
   onBackButtonClick?: () => void;
-  actionButton?: ActionButtonProps;
+  showDrawer?: boolean;
   menuItems?: HeaderMenuItem[];
   children?: React.ReactNode;
 }
@@ -35,7 +30,7 @@ export default function CustomHeader({
   subtitle,
   onBackButtonClick,
   children,
-  actionButton,
+  showDrawer,
   menuItems,
 }: CustomHeaderProps) {
   const styles = useStyles();
@@ -43,6 +38,7 @@ export default function CustomHeader({
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const {open} = useAppDrawer();
 
   const navigateBack = () => {
     if (onBackButtonClick) {
@@ -59,6 +55,11 @@ export default function CustomHeader({
 
   return (
     <View style={[styles.header, { paddingTop: insets.top }]}>
+      {showDrawer &&
+        (<Pressable onPress={open}>
+          <Ionicons name="menu" size={32} style={styles.drawerIcon} />
+        </Pressable>)
+      }
       {children ?? (
         <View style={styles.wrapper}>
           <TouchableOpacity onPress={navigateBack} accessibilityLabel="Go Back">
@@ -73,14 +74,6 @@ export default function CustomHeader({
             {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
         </View>
-      )}
-      {actionButton && actionButton.visible && (
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={actionButton.onPress}
-        >
-          <Text style={styles.actionButtonText}>{actionButton.label}</Text>
-        </TouchableOpacity>
       )}
       {!!menuItems?.length && (
         <>
@@ -151,6 +144,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: 10,
     gap: 5,
   },
+  drawerIcon: {color: theme.colors.text.tertiary},
   wrapper: {
     flexDirection: "row",
     alignItems: "center",
@@ -170,17 +164,6 @@ const useStyles = makeStyles((theme) => ({
     height: 40,
     color: theme.colors.text.tertiary,
     verticalAlign: "middle",
-  },
-  actionButton: {
-    paddingVertical: theme.spacing(0.5),
-    paddingHorizontal: theme.spacing(2),
-    backgroundColor: theme.colors.surfaceVariant,
-    borderWidth: 1,
-    borderColor: theme.colors.border.lighting,
-  },
-  actionButtonText: {
-    color: theme.colors.text.lighting,
-    fontSize: theme.typography.sizes.md,
   },
   iconTarget: {
     height: 46,

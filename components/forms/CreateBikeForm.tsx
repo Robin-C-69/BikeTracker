@@ -169,7 +169,7 @@ export default function CreateBikeForm({
           control={control}
           name={"name"}
           label={t("Name")}
-          placeholder={"My super bike"}
+          placeholder={t("My super bike")}
           helperText={t("An easy to remind name to identify your bike")}
           isRequired={true}
         />
@@ -177,19 +177,19 @@ export default function CreateBikeForm({
           control={control}
           name={"brand"}
           label={t("Brand")}
-          placeholder={"Eg: Trek, Specialized, Giant..."}
+          placeholder={"Ex: Trek, Specialized, Giant..."}
         />
         <FormField
           control={control}
           name={"model"}
           label={t("Model")}
-          placeholder={"Eg: Slash, Stumpjumper, Trance..."}
+          placeholder={"Ex: Slash, Stumpjumper, Trance..."}
         />
         <FormField
           control={control}
           name={"totalKm"}
           label={t("Mileage")}
-          placeholder={"Eg: 0, 1500, 30000..."}
+          placeholder={"Ex: 0, 1500, 30000..."}
           helperText={t(
             "If you don't know the exact one, an estimation is enough",
           )}
