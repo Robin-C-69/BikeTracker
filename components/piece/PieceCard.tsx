@@ -1,7 +1,5 @@
-import React, { useCallback, useEffect, useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Box } from "@/components/ui/box";
-import { theme } from "@/constants/theme";
+import React, { memo, useEffect, useMemo } from "react";
+import { Pressable, View } from "react-native";
 import { Piece } from "@/database/models/PieceModel";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,16 +11,32 @@ import { MaintenanceHistoryService } from "@/database/services/MaintenanceHistor
 import { useDatabase } from "@/context/DatabaseContext";
 import { usePieceCategory } from "@/hooks/usePieceCategory";
 import { getCategoryNameById } from "@/components/utils/typesCategoriesFunctions";
+import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Ionicons } from "@expo/vector-icons";
+import { Text } from "@/components/common/Text";
 
-export const PieceCard = ({ piece }: { piece: Piece }) => {
+type PieceCardProps = {
+  piece: Piece;
+  onPress?: () => void;
+};
+
+export const PieceCard = memo(function PieceCard({
+  piece,
+  onPress,
+}: PieceCardProps) {
+  const styles = useStyles();
+  const theme = useTheme();
   const { t } = useTranslation();
   const { db } = useDatabase();
-  const { historyByPiece, setHistoryForPiece } = useMaintenanceHistoryStore();
+  // const { historyByPiece, setHistoryForPiece } = useMaintenanceHistoryStore();
   const { pieceCategories } = usePieceCategory();
 
-  const currentPieceHistory = useMemo(() => {
-    return historyByPiece[piece.id];
-  }, [historyByPiece, piece.id]);
+  const currentPieceHistory = useMaintenanceHistoryStore(
+    (s) => s.historyByPiece[piece.id],
+  );
+  const setHistoryForPiece = useMaintenanceHistoryStore(
+    (s) => s.setHistoryForPiece,
+  );
 
   const maintenanceHistoryService = useMemo(() => {
     if (!db) return null;
@@ -35,22 +49,23 @@ export const PieceCard = ({ piece }: { piece: Piece }) => {
   // }, [currentPieceHistory, piece]);
 
   const categoryName = useMemo(() => {
-    return getCategoryNameById(piece.categoryId, pieceCategories);
-  }, [piece.categoryId, pieceCategories]);
+    const name = getCategoryNameById(piece.categoryId, pieceCategories);
+    return t(`categories.${capitalized(name)}`);
+  }, [piece.categoryId, pieceCategories, t]);
 
   // const nextActionName = nextAction?.maintenanceName
   //   ? `maintenance_type.${nextAction?.maintenanceName}`
   //   : "-";
 
-  const lastMaintenanceDate = () => {
+  const lastMaintenanceDate = useMemo(() => {
     const lastHistory = currentPieceHistory?.[0] ?? null;
     if (lastHistory) {
       return formatDateToHumanString(lastHistory.date);
     }
     return "-";
-  };
+  }, [currentPieceHistory]);
 
-  const pieceInstalledDate = useCallback(() => {
+  const pieceInstalledDate = useMemo(() => {
     return formatDateToHumanString(piece.installDate) ?? "-";
   }, [piece.installDate]);
 
@@ -68,49 +83,60 @@ export const PieceCard = ({ piece }: { piece: Piece }) => {
   }, [maintenanceHistoryService, piece.id, setHistoryForPiece]);
 
   return (
-    <Box style={styles.card}>
-      <Box style={styles.leftRow}>
-        <Box>
-          <Text style={styles.name}>{piece.name}</Text>
-          <Text style={styles.category}>
-            {t(`categories.${capitalized(categoryName)}`)}
+    <Pressable
+      accessibilityRole="button"
+      android_ripple={{ color: theme.colors.border.default }}
+      onPress={onPress}
+      style={styles.card}
+    >
+      <View style={styles.topRow}>
+        <View style={styles.titleBlock}>
+          <Text style={styles.name} numberOfLines={2}>
+            {piece.name}
           </Text>
-          <Text style={styles.description}>{piece.description}</Text>
-        </Box>
-      </Box>
-      <Box style={styles.rightRow}>
-        {/*<Box style={[styles.stateBox, styles.statusGood]}>*/}
-        {/*  <Text>{t(nextActionName)}</Text>*/}
-        {/*</Box>*/}
-        <View style={styles.infos}>
-          <Text style={styles.infoLabel}>{t("Installed")}:</Text>
-          <Text style={styles.infoValue}>{pieceInstalledDate()}</Text>
+          <Text style={styles.category} numberOfLines={1}>
+            {categoryName}
+          </Text>
         </View>
-        <View style={styles.infos}>
-          <Text style={styles.infoLabel}>{t("Last Maintenance")}:</Text>
-          <Text style={styles.infoValue}>{lastMaintenanceDate()}</Text>
+        <Ionicons name="chevron-forward" size={18} style={styles.chevron} />
+      </View>
+      {!!piece.description && (
+        <Text style={styles.description} numberOfLines={2}>
+          {piece.description}
+        </Text>
+      )}
+      <View style={styles.dataRow}>
+        <View style={styles.data}>
+          <Text style={styles.dataLabel}>{t("Last Maintenance")}</Text>
+          <Text style={styles.dataValue}>{lastMaintenanceDate}</Text>
         </View>
-      </Box>
-    </Box>
+        <View style={styles.data}>
+          <Text style={styles.dataLabel}>{t("Installed")}</Text>
+          <Text style={styles.dataValue}>{pieceInstalledDate}</Text>
+        </View>
+      </View>
+    </Pressable>
   );
-};
+});
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   card: {
-    flexDirection: "row",
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderStyle: "solid",
     borderColor: theme.colors.border.default,
+    borderRadius: theme.spacing(1),
     padding: theme.spacing(1.5),
-    borderRadius: theme.spacing(0.5),
-    justifyContent: "space-between",
-    marginVertical: theme.spacing(1),
-  },
-  leftRow: {
-    flexDirection: "column",
-    justifyContent: "space-between",
     gap: theme.spacing(1),
+    overflow: "hidden",
+    boxShadow: theme.colors.cardShadow,
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing(1),
+  },
+  titleBlock: {
+    flex: 1,
   },
   name: {
     color: theme.colors.text.primary,
@@ -120,38 +146,30 @@ const styles = StyleSheet.create({
   category: {
     color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.md,
-    marginBottom: theme.spacing(0.5),
+  },
+  chevron: {
+    color: theme.colors.text.tertiary,
   },
   description: {
     color: theme.colors.text.primary,
   },
-  stateBox: {
-    padding: theme.spacing(1),
-    borderRadius: theme.spacing(0.5),
-    marginBottom: theme.spacing(1),
+  dataRow: {
+    flexDirection: "row",
+    gap: theme.spacing(2),
+    paddingTop: theme.spacing(1),
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border.default,
   },
-  // statusGood: {
-  //   backgroundColor: theme.colors.surfaceVariant,
-  //   borderColor: theme.colors.border.lighting,
-  //   borderWidth: 1,
-  //   color: theme.colors.text.lighting,
-  // },
-  rightRow: {
-    flexDirection: "column",
-    gap: theme.spacing(1.5),
-    marginBottom: theme.spacing(1),
+  data: {
+    flex: 1,
   },
-  infos: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  infoLabel: {
+  dataLabel: {
     color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.xs,
   },
-  infoValue: {
+  dataValue: {
     color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.sm,
     fontWeight: theme.typography.weights.semibold,
   },
-});
+}));

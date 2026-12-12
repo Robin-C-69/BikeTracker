@@ -1,27 +1,31 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { MaintenanceHistoryWithType } from "@/database/models/MaintenanceHistoryModel";
 import { Divider } from "@/components/common/Divider";
-import { theme } from "@/constants/theme";
 import { useTranslation } from "react-i18next";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import { formatDateToHumanString } from "@/components/utils/stringFormatting";
+import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import { Text } from "@/components/common/Text";
+import { Ionicons } from "@expo/vector-icons";
+
+type HistoryCardProps = {
+  historyEntry: MaintenanceHistoryWithType;
+  onClick?: () => void;
+  isLast?: boolean;
+};
 
 export const HistoryCard = ({
   historyEntry,
   onClick,
-}: {
-  historyEntry: MaintenanceHistoryWithType;
-  onClick?: () => void;
-}) => {
+  isLast = false,
+}: HistoryCardProps) => {
+  const styles = useStyles();
+  const theme = useTheme();
   const { t } = useTranslation();
 
   const dateDone = useCallback(() => {
     return formatDateToHumanString(historyEntry.date);
   }, [historyEntry.date]);
-
-  const formatBikeKm = useCallback(() => {
-    return `${t("Bike km")} : ${historyEntry.kmAtMaintenance} km`;
-  }, [historyEntry.kmAtMaintenance, t]);
 
   return (
     <View style={styles.container}>
@@ -31,39 +35,43 @@ export const HistoryCard = ({
             <Text style={styles.checkmark}>✓</Text>
           </View>
         </View>
-        <View style={styles.verticalLine} />
+        {!isLast && <View style={styles.verticalLine} />}
       </View>
-      <TouchableOpacity style={styles.cardContainer} onPress={onClick}>
-        <View>
-          <View style={styles.cardHeader}>
-            <View style={styles.headerInfos}>
-              <Text style={styles.name}>
-                {t(`maintenance_type.${historyEntry.maintenanceType.name}`)}
-              </Text>
-              {historyEntry.notes && (
-                <Text style={styles.notes}>{historyEntry.notes}</Text>
-              )}
-            </View>
-            <View>
-              <Text style={styles.date}>{dateDone()}</Text>
-            </View>
+      <Pressable
+        style={styles.cardContainer}
+        android_ripple={{ color: theme.colors.border.default }}
+        onPress={onClick}
+      >
+        <View style={styles.cardHeader}>
+          <View style={styles.headerInfos}>
+            <Text style={styles.name}>
+              {t(`maintenance_type.${historyEntry.maintenanceType.name}`)}
+            </Text>
+            {historyEntry.notes && (
+              <Text style={styles.notes} numberOfLines={2}>{historyEntry.notes}</Text>
+            )}
           </View>
-          <Divider />
-          <View>
-            <Text style={styles.bikeKmLabel}>{t("Bike km")}</Text>
+          <Ionicons name="chevron-forward" size={18} style={styles.chevron} />
+        </View>
+        <Divider />
+        <View style={styles.infosContainer}>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoLabel}>{t("Date")}</Text>
+            <Text style={styles.infoValue}>{dateDone()}</Text>
           </View>
-          <View>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoLabel}>{t("Bike km")}</Text>
             <Text
-              style={styles.bikeKmValue}
+              style={styles.infoValue}
             >{`${historyEntry.kmAtMaintenance} km`}</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   container: {
     flexDirection: "row",
   },
@@ -80,21 +88,15 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: theme.colors.primary,
-    borderWidth: 3,
-    borderColor: theme.colors.background,
+    backgroundColor: theme.colors.background,
+    borderWidth: 2,
+    borderColor: theme.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
-    // Shadow for iOS
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    // Shadow for Android
-    elevation: 3,
+    ...theme.shadows.sm,
   },
   checkmark: {
-    color: theme.colors.background,
+    color: theme.colors.primaryLight,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -112,6 +114,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing(1.5),
     borderColor: theme.colors.border.default,
     marginBottom: theme.spacing(1.5),
+    boxShadow: theme.colors.cardShadow,
   },
   cardHeader: {
     flexDirection: "row",
@@ -128,20 +131,26 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.sizes.lg,
   },
   notes: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.md,
   },
-  date: {
+  chevron: {
     color: theme.colors.text.tertiary,
-    fontSize: theme.typography.sizes.sm,
   },
+  infosContainer: {
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    alignItems: "center",
+  },
+  infoContent: { flexGrow: 1 },
   bikeKm: {
     display: "flex",
   },
-  bikeKmLabel: {
-    color: theme.colors.text.secondary,
+  infoLabel: {
+    color: theme.colors.text.tertiary,
   },
-  bikeKmValue: {
+  infoValue: {
     color: theme.colors.text.primary,
+    fontWeight: theme.typography.weights.semibold,
   },
-});
+}));

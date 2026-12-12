@@ -1,37 +1,76 @@
-export const colors = {
-  primary: "#22b383",
-  primaryLight: "#00ff66",
-  primaryDark: "#007d51",
-  background: "#090b09",
-  surface: "#121612",
-  surfaceVariant: "#00FF660D",
+export type ColorScheme = "light" | "dark";
+
+const darkColors = {
+  primary: "#FFFFFF",
+  primaryLight: "#5A189A",
+  background: "#0B090D",
+  surface: "#0a0a0a",
+  surfaceVariant: "rgba(123, 44, 191, 0.08)",
   error: "#ff4444",
   errorDark: "#FF453A1A",
   warning: "#ff9800",
   warningDark: "rgba(255, 193, 7, 0.08)",
   success: "#22c55e",
-  greenHint: "rgba(34, 179, 131, 0.08)",
+
+  chip: "#2d333a",
+  chipText: "#ffffff",
+
+  cardShadow: "1px 1px 5px 0px rgba(123,44,191,0.5)",
+
   text: {
-    primary: "#ffffff",
-    secondary: "#8B998B",
-    tertiary: "#888888",
-    lighting: "#00ff66",
+    primary: "#e6e6e6",
+    secondary: "#ececec",
+    tertiary: "#8e959c",
+    lighting: "#7B2CBF",
     disabled: "#666666",
     error: "#ff453a",
   },
   border: {
-    default: "#233323",
-    lighting: "#00ff6630",
+    default: "#4e3369",
+    lighting: "#5A189A",
     error: "#ff4444",
     disabled: "#888888",
   },
 };
 
-export const spacing = (value: number) => {
+const lightColors = {
+  primary: "#FFFFFF",
+  primaryLight: "#5A189A",
+  background: "#F2F5F3",
+  surface: "#FFFFFF",
+  surfaceVariant: "rgba(123, 44, 191, 0.08)",
+  error: "#ff4444",
+  errorDark: "#FF453A1A",
+  warning: "#ff9800",
+  warningDark: "rgba(255, 193, 7, 0.08)",
+  success: "#22c55e",
+
+  chip: "#2d333a",
+  chipText: "#ffffff",
+
+  cardShadow: "0px 1px 3px 0px rgba(0,0,0,0.12)",
+
+  text: {
+    primary: "#121612",
+    secondary: "#ececec",
+    tertiary: "#8e959c",
+    lighting: "#7B2CBF",
+    disabled: "#666666",
+    error: "#ff453a",
+  },
+  border: {
+    default: "#d9d3e2",
+    lighting: "#5A189A",
+    error: "#ff4444",
+    disabled: "#888888",
+  },
+};
+
+const spacing = (value: number) => {
   return value * 8;
 };
 
-export const typography = {
+const typography = {
   sizes: {
     xs: 12,
     sm: 14,
@@ -46,9 +85,12 @@ export const typography = {
     semibold: "600" as const,
     bold: "700" as const,
   },
+  fonts: {
+    regular: "DMSans",
+  },
 };
 
-export const borderRadius = {
+const borderRadius = {
   sm: 4,
   md: 8,
   lg: 12,
@@ -56,7 +98,7 @@ export const borderRadius = {
   full: 9999,
 };
 
-export const shadows = {
+const shadows = {
   sm: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
@@ -80,12 +122,11 @@ export const shadows = {
   },
 };
 
-export const theme = {
-  colors,
-  spacing,
-  typography,
-  borderRadius,
-  shadows,
+const base = { spacing, typography, borderRadius, shadows };
+
+const themes = {
+  light: { colors: lightColors, ...base },
+  dark: { colors: darkColors, ...base },
 };
 
-export type Theme = typeof theme;
+export const getTheme = (scheme: ColorScheme) => themes[scheme];

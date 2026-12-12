@@ -1,49 +1,91 @@
-import { NativeStackScreenProps } from "expo-router/native-stack";
-import { PieceStackParamList } from "@/navigators/PieceNavigator";
-import { StyleSheet } from "react-native";
-import { Box } from "@/components/ui/box";
+import { useState } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { CreateHistoryEntryForm } from "@/components/forms/CreateHistoryEntryForm";
-import { theme } from "@/constants/theme";
-import {
-  CREATE_HISTORY_ENTRY,
-  UPDATE_HISTORY_ENTRY,
-} from "@/constants/tabNames";
+import { makeStyles } from "@/hooks/useThemedStyles";
+import { usePieceStore } from "@/stores/pieceStore";
+import { useMaintenanceHistoryStore } from "@/stores/historyStore";
+import { Text } from "@/components/common/Text";
 
-type Props =
-  | NativeStackScreenProps<PieceStackParamList, typeof CREATE_HISTORY_ENTRY>
-  | NativeStackScreenProps<PieceStackParamList, typeof UPDATE_HISTORY_ENTRY>;
+export const CreateHistoryEntryView = () => {
+  const styles = useStyles();
+  const router = useRouter();
 
-export const CreateHistoryEntryView = ({ navigation, route }: Props) => {
-  const { pieceWithDetails } = route.params;
+  const { bikeId, pieceId, historyId } = useLocalSearchParams<{
+    bikeId: string;
+    pieceId: string;
+    historyId?: string;
+  }>();
 
-  const isHistoryEntryPresent = route.params && "historyEntry" in route.params;
-  const historyEntry = isHistoryEntryPresent
-    ? route.params.historyEntry
+  const bikeIdNum = Number(bikeId);
+  const pieceIdNum = Number(pieceId);
+  const isUpdate = historyId !== undefined;
+
+  const piece = usePieceStore((state) =>
+    state.pieces[bikeIdNum]?.find((p) => p.id === pieceIdNum),
+  );
+  const piecesLoaded = usePieceStore(
+    (state) => state.pieces[bikeIdNum] !== undefined,
+  );
+  const piecesLoading = usePieceStore(
+    (state) => state.loading[bikeIdNum] ?? false,
+  );
+
+  const { historyByPiece } = useMaintenanceHistoryStore();
+  const history = historyByPiece[pieceIdNum] ?? piece?.maintenanceHistory ?? [];
+  const storedEntry = isUpdate
+    ? history.find((h) => h.id === Number(historyId))
     : undefined;
 
-  const onHistoryAdded = () => {
-    navigation.goBack();
-  };
+  // The form deletes the entry and then calls onSuccess. Keep the last known
+  // entry so the screen doesn't flash "not found" before router.back() runs.
+  const [lastEntry, setLastEntry] = useState(storedEntry);
+  if (storedEntry && storedEntry !== lastEntry) {
+    setLastEntry(storedEntry);
+  }
+  const historyEntry = storedEntry ?? lastEntry;
 
-  const onCancel = () => {
-    navigation.goBack();
-  };
+  if (!piece) {
+    if (piecesLoading || !piecesLoaded) {
+      return (
+        <View style={[styles.container, styles.center]}>
+          <ActivityIndicator size="large" />
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.error}>Piece not found</Text>
+      </View>
+    );
+  }
+
+  // The form reads defaultValues once and infers update mode from
+  // `historyEntry`, so it must not mount in update mode without it.
+  if (isUpdate && !historyEntry) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.error}>Maintenance not found</Text>
+      </View>
+    );
+  }
 
   return (
-    <Box style={styles.container}>
+    <View style={styles.container}>
       <CreateHistoryEntryForm
-        piece={pieceWithDetails}
+        piece={piece}
         historyEntry={historyEntry}
-        onSuccess={onHistoryAdded}
-        onCancel={onCancel}
+        onSuccess={() => router.back()}
       />
-    </Box>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   container: {
     backgroundColor: theme.colors.background,
     flex: 1,
   },
-});
+  center: { justifyContent: "center", alignItems: "center" },
+  error: { color: theme.colors.error },
+}));

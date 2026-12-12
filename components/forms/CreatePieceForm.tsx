@@ -1,43 +1,29 @@
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { z } from "zod";
 import { useDatabase } from "@/context/DatabaseContext";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { PieceCategoryRepository } from "@/database/repositories/PieceCategoryRepository";
 import { Category } from "@/database/models/PieceCategoryModel";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Box } from "@/components/ui/box";
-import { VStack } from "@/components/ui/vstack";
-import {
-  FormControl,
-  FormControlError,
-  FormControlErrorText,
-  FormControlLabel,
-  FormControlLabelText,
-} from "@/components/ui/form-control";
 import { CreatePiece, PieceWithDetails } from "@/database/models/PieceModel";
-import { Button, ButtonText } from "@/components/ui/button";
 import FormField from "@/components/forms/fields/FormField";
-import { theme } from "@/constants/theme";
 import { useTranslation } from "react-i18next";
 import { usePieceMutations } from "@/hooks/usePieceMutations";
-import { NotificationBar } from "@/components/common/NotificationBar";
+import { makeStyles, useTheme } from "@/hooks/useThemedStyles";
+import ChipField from "@/components/forms/fields/ChipField";
+import Button from "@/components/common/Button";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Text } from "@/components/common/Text";
+import SelectField from "@/components/forms/fields/SelectField";
+import { PIECE_TYPES_TABLE_NAME } from "@/database/migrations/tables";
 
 type Props = {
   bikeId: number;
   bikeName?: string;
   piece?: PieceWithDetails;
   onSuccess: () => void;
-  onCancel: () => void;
 };
 
 export default function CreatePieceForm({
@@ -45,11 +31,15 @@ export default function CreatePieceForm({
   bikeName,
   piece,
   onSuccess,
-  onCancel,
 }: Props) {
+  const styles = useStyles();
+  const theme = useTheme();
   const { db } = useDatabase();
   const { createPiece, updatePiece } = usePieceMutations();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [pieceTypes, setPieceTypes] = useState<{ id: number; name: string }[]>(
+    [],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const { t } = useTranslation();
 
@@ -63,11 +53,7 @@ export default function CreatePieceForm({
     installKm: z.number().int().min(0, t("mileage_hint")).optional(),
   });
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
+  const { control, handleSubmit } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: piece?.name ?? "",
@@ -77,6 +63,21 @@ export default function CreatePieceForm({
       installKm: piece?.installKm ?? undefined,
     },
   });
+
+  const typeLabels = new Map(
+    pieceTypes.map((type) => [
+      type.id,
+      t(`types.${type.name}`, { defaultValue: type.name }),
+    ]),
+  );
+  // Triées par type pour que la liste soit regroupée par sections.
+  const categoryOptions = [...categories]
+    .sort((a, b) => a.typeId - b.typeId)
+    .map((category) => ({
+      value: category.id,
+      label: t(`categories.${category.name}`, { defaultValue: category.name }),
+      group: typeLabels.get(category.typeId),
+    }));
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     if (!db) {
@@ -110,9 +111,16 @@ export default function CreatePieceForm({
       try {
         if (!db) return;
         const categoryRepo = new PieceCategoryRepository(db);
-        const categoriesData = await categoryRepo.findAll();
+        // const categoriesData = await categoryRepo.findAll();
+        const [categoriesData, typesData] = await Promise.all([
+          categoryRepo.findAll(),
+          db.getAllAsync<{ id: number; name: string }>(
+            `SELECT id, name FROM ${PIECE_TYPES_TABLE_NAME} ORDER BY id`,
+          ),
+        ]);
 
         setCategories(categoriesData);
+        setPieceTypes(typesData)
       } catch (e) {
         console.error("Failed to load types or categories", e);
         Alert.alert("Error", "Failed to load types or categories");
@@ -126,26 +134,25 @@ export default function CreatePieceForm({
   if (isLoading) {
     return (
       <SafeAreaView>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </SafeAreaView>
     );
   }
 
   return (
-    <Box style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <VStack space="md" style={styles.form}>
-          <NotificationBar type="success">
+    <View style={styles.container}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.form}>
+          <View style={styles.infoHeader}>
             <Text style={styles.addTo}>{t("Add to")}</Text>
             <Text style={styles.bikeName}>{bikeName}</Text>
-          </NotificationBar>
+          </View>
           <FormField
             control={control}
             name={"name"}
             label={t("Name")}
             isRequired={true}
             placeholder={t("Name")}
-            error={errors.name?.message}
           />
           <FormField
             control={control}
@@ -153,155 +160,62 @@ export default function CreatePieceForm({
             label={t("Description")}
             placeholder={t("Description")}
           />
-          <FormControl isRequired={true} isInvalid={!!errors.categoryId}>
-            <FormControlLabel>
-              <FormControlLabelText style={styles.labelText}>
-                {t("Category")}
-              </FormControlLabelText>
-            </FormControlLabel>
-            <Controller
-              control={control}
-              name={"categoryId"}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View style={styles.chipsContainer}>
-                  {categories.map((category) => {
-                    const isSelected = value === category.id;
-                    return (
-                      <TouchableOpacity
-                        key={category.id}
-                        onPress={() =>
-                          onChange(
-                            value === category.id ? undefined : category.id,
-                          )
-                        }
-                        onBlur={onBlur}
-                        style={[styles.chip, isSelected && styles.chipSelected]}
-                        activeOpacity={1}
-                      >
-                        <Text style={styles.chipText}>
-                          {t(`categories.${category.name}`, {
-                            defaultValue: category.name,
-                          })}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
-            />
-            {errors.categoryId && (
-              <FormControlError>
-                <FormControlErrorText style={styles.error}>
-                  {errors.categoryId.message}
-                </FormControlErrorText>
-              </FormControlError>
-            )}
-          </FormControl>
+          <SelectField
+            control={control}
+            name={"categoryId"}
+            label={t("Category")}
+            placeholder={t("Select a category")}
+            isRequired={true}
+            options={categoryOptions}
+            isSearchable={true}
+          />
           <FormField
             control={control}
             name={"installDate"}
             label={t("Installed date")}
             type={"date"}
-            error={errors.installDate?.message}
           />
           <FormField
             control={control}
             name={"installKm"}
             label={t("bike_mileage_at_install")}
-            placeholder={"Eg: 0, 1500, 30000..."}
+            placeholder={"Ex: 0, 1500, 30000..."}
             endText={"km"}
             type={"numeric"}
           />
-        </VStack>
-      </ScrollView>
-      <View style={styles.buttonsWrapper}>
-        <Button
-          size="lg"
-          onPress={handleSubmit(onSubmit)}
-          style={styles.deleteButton}
-        >
-          <ButtonText style={styles.deleteText}>
-            {isUpdate ? t("Update") : t("Create")}
-          </ButtonText>
-        </Button>
-        <Button
-          variant="outline"
-          size="lg"
-          onPress={onCancel}
-          style={styles.cancelButton}
-        >
-          <ButtonText>{t("Cancel")}</ButtonText>
-        </Button>
-      </View>
-    </Box>
+        </View>
+        <View style={styles.submitButton}>
+          <Button
+            title={isUpdate ? t("Update") : t("Create")}
+            onPress={handleSubmit(onSubmit)}
+          />
+        </View>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
+const useStyles = makeStyles((theme) => ({
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  infoHeader: {
     display: "flex",
-    flex: 1,
+    backgroundColor: theme.colors.surfaceVariant,
+    borderColor: theme.colors.border.lighting,
+    padding: 10,
+    borderRadius: 14,
+    borderLeftWidth: 5,
   },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  form: {
-    margin: 25,
-  },
+  form: { margin: 25, gap: theme.spacing(2) },
   addTo: {
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     fontSize: theme.typography.sizes.sm,
     fontWeight: theme.typography.weights.semibold,
   },
   bikeName: {
-    color: theme.colors.primaryLight,
+    color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.md,
     fontWeight: theme.typography.weights.semibold,
   },
-  labelText: {
-    color: theme.colors.text.primary,
-    fontWeight: theme.typography.weights.semibold,
-    fontSize: theme.typography.sizes.md,
-  },
-  chipsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-  },
-  chip: {
-    paddingVertical: theme.spacing(1),
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    backgroundColor: "#2d333a",
-    marginRight: theme.spacing(1),
-    marginBottom: theme.spacing(1),
-  },
-  chipSelected: {
-    backgroundColor: theme.colors.primary,
-  },
-  chipText: {
-    color: "white",
-  },
-  error: {
-    color: theme.colors.error,
-    marginBottom: theme.spacing(1),
-  },
-  dateInputWrapper: {
-    position: "relative",
-  },
-  buttonsWrapper: {
-    gap: 12,
-    padding: 16,
-  },
-  cancelButton: {
-    borderRadius: 20,
-  },
-  deleteButton: {
-    borderRadius: 20,
-    backgroundColor: theme.colors.primary,
-  },
-  deleteText: {
-    color: theme.colors.text.primary,
-    fontWeight: theme.typography.weights.bold,
-    fontSize: theme.typography.sizes.md,
-  },
-});
+  submitButton: { gap: 12, padding: 16, paddingTop: 0 },
+}));

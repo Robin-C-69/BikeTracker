@@ -1,5 +1,1 @@
-import { Redirect } from "expo-router";
-
-export default function Index() {
-  return <Redirect href="/bikes" />;
-}
+export { default } from "@/views/bike/BikeListView";

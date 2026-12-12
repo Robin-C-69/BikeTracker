@@ -1,0 +1,1 @@
+export {HistoryDetailsView as default} from "@/views/history/HistoryDetailsView"

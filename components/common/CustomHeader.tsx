@@ -1,13 +1,18 @@
-import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useState } from "react";
+import { Modal, Pressable, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { theme } from "@/constants/theme";
 import { useNavigation } from "expo-router";
+import { makeStyles } from "@/hooks/useThemedStyles";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import { Text } from "@/components/common/Text";
+import {useAppDrawer} from "@/components/common/AppDrawer"
 
-interface ActionButtonProps {
+interface HeaderMenuItem {
   label: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
   onPress: () => void;
-  visible?: boolean;
+  destructive?: boolean;
 }
 
 interface CustomHeaderProps {
@@ -15,7 +20,8 @@ interface CustomHeaderProps {
   subtitle?: string;
   showBackButton?: boolean;
   onBackButtonClick?: () => void;
-  actionButton?: ActionButtonProps;
+  showDrawer?: boolean;
+  menuItems?: HeaderMenuItem[];
   children?: React.ReactNode;
 }
 
@@ -24,9 +30,15 @@ export default function CustomHeader({
   subtitle,
   onBackButtonClick,
   children,
-  actionButton,
+  showDrawer,
+  menuItems,
 }: CustomHeaderProps) {
+  const styles = useStyles();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const {open} = useAppDrawer();
 
   const navigateBack = () => {
     if (onBackButtonClick) {
@@ -36,8 +48,18 @@ export default function CustomHeader({
     }
   };
 
+  const onSelect = (item: HeaderMenuItem) => {
+    setMenuOpen(false);
+    item.onPress();
+  };
+
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: insets.top }]}>
+      {showDrawer &&
+        (<Pressable onPress={open}>
+          <Ionicons name="menu" size={32} style={styles.drawerIcon} />
+        </Pressable>)
+      }
       {children ?? (
         <View style={styles.wrapper}>
           <TouchableOpacity onPress={navigateBack} accessibilityLabel="Go Back">
@@ -53,38 +75,83 @@ export default function CustomHeader({
           </View>
         </View>
       )}
-      {actionButton && actionButton.visible && (
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={actionButton.onPress}
-        >
-          <Text style={styles.actionButtonText}>{actionButton.label}</Text>
-        </TouchableOpacity>
+      {!!menuItems?.length && (
+        <>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("More options")}
+            accessibilityState={{ expanded: menuOpen }}
+            onPress={() => setMenuOpen(true)}
+            style={styles.iconTarget}
+          >
+            <Ionicons
+              name={"ellipsis-vertical"}
+              size={22}
+              style={styles.icon}
+            />
+          </TouchableOpacity>
+          <Modal
+            transparent
+            visible={menuOpen}
+            animationType="none"
+            onRequestClose={() => setMenuOpen(false)}
+          >
+            <Pressable
+              accessibilityLabel={t("Close menu")}
+              style={styles.backdrop}
+              onPress={() => setMenuOpen(false)}
+            >
+              <View style={[styles.menu, { top: insets.top + 52 }]}>
+                {menuItems.map((item, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    accessibilityRole="menuitem"
+                    style={styles.menuItem}
+                    onPress={() => onSelect(item)}
+                  >
+                    <Ionicons
+                      name={item.icon}
+                      size={20}
+                      style={
+                        item.destructive ? styles.menuIconDanger : styles.icon
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.menuText,
+                        item.destructive && styles.menuTextDanger,
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </Pressable>
+          </Modal>
+        </>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   header: {
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
     padding: theme.spacing(2),
-    paddingTop: 10,
     paddingBottom: 10,
-    backgroundColor: theme.colors.background,
-    borderBottomColor: theme.colors.border.default,
-    borderWidth: 1,
     gap: 5,
   },
+  drawerIcon: {color: theme.colors.text.tertiary},
   wrapper: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
   },
   title: {
-    color: theme.colors.text.primary,
+    color: theme.colors.text.lighting,
     fontSize: theme.typography.sizes.lg,
     fontWeight: theme.typography.weights.bold,
   },
@@ -95,18 +162,38 @@ const styles = StyleSheet.create({
   backButton: {
     width: 40,
     height: 40,
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.tertiary,
     verticalAlign: "middle",
   },
-  actionButton: {
-    paddingVertical: theme.spacing(0.5),
-    paddingHorizontal: theme.spacing(2),
-    backgroundColor: theme.colors.surfaceVariant,
-    borderWidth: 1,
-    borderColor: theme.colors.border.lighting,
+  iconTarget: {
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  actionButtonText: {
-    color: theme.colors.text.lighting,
+  icon: { color: theme.colors.text.tertiary },
+  backdrop: { flex: 1 },
+  menu: {
+    position: "absolute",
+    right: theme.spacing(1),
+    minWidth: 220,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border.default,
+    borderRadius: theme.spacing(0.5),
+    paddingVertical: theme.spacing(0.5),
+    elevation: 8,
+  },
+  menuItem: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing(1.5),
+    paddingHorizontal: theme.spacing(2),
+  },
+  menuText: {
+    color: theme.colors.text.primary,
     fontSize: theme.typography.sizes.md,
   },
-});
+  menuTextDanger: { color: theme.colors.text.error },
+  menuIconDanger: { color: theme.colors.error },
+}));

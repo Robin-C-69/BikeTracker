@@ -9,7 +9,8 @@
 <!-- TABLE OF CONTENTS -->
 ## Table of Contents
 1. [About The Project](#about-the-project)
-2. [Getting Started](#getting-started)
+2. [Installation](#installation)
+3. [Next Steps](#next-steps)
 
 <!-- ABOUT THE PROJECT -->
 <br/>
@@ -19,7 +20,7 @@
 ---
 
 This project aims to help you to manage your bike lifecycle.
-It gives you the opportunity to add a bike, its pieces and the maintenance history.
+It gives you the opportunity to add a bike, its pieces and their maintenance history.
 
 No more need to remember when was the last bleeding or chain replacement, just check the app.
 
@@ -32,47 +33,31 @@ The app is built using Expo framework and currently only works on local
 * [![Typescript][Typescript]][Typescript-url]
 * [![Sqlite][Sqlite]][Sqlite-url]
 
-<!-- GETTING STARTED -->
-<br/>
+*It is mainly designed for Android. If you want to run it on IOS or PC, fork the repo and run it on your own.*
 
-## Getting Started
+<!-- GETTING STARTED -->
+
+## Installation
 
 ---
 
-### Prerequisites
-
-Having a computer, an Android or iOS mobile.
-
-_P.S.: If you want to use an iOS device, you need to compile it yourself since it's not free and I don't want to spend money for this_
+1. Download the apk from the latest realease => [here](https://github.com/Robin-C-69/BikeTracker/releases/latest/download/BikeTracker.apk) <= (or go to the release page if you want a specific one)
+2. Install it on your device
+3. If you can't install it make sure to enable the installation from unknown sources
 
 
-### Installation
-**On Android**
-1. Follow this link: https://expo.dev/accounts/coincoin628/projects/BikeTracker/builds/9339c728-8844-4284-bd7d-0292bf6f2ecd
-2. Click on the latest build
-3. Click on `Install`
-4. Scan the QR code with your device to download the apk
-5. Install the apk (maybe you will need to allow the installation from unknown sources)
+<!-- WALKTHROUGH -->
 
-**On computer**
-1. Clone the project
+## Next steps
 
-```bash
-git clone https://github.com/Robin-C-69/BikeTracker.git
-```
+---
 
-2. Install the dependencies
+- Enable cloud storage
+- Add a custom type/category/maintenance
+- Choose which piece is currently installed on the bike
+- Alerts when the estimated life for a piece is near to the end
 
-```bash
-npm i
-```
 
-3. Run it !
-```shell
-npx expo start
-```
-
-⚠️ Warning: I didn't optimize the project for pc usage, so it can less clean as the android version
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [Expo]: https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=fff
