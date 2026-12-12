@@ -8,11 +8,11 @@ import Fab from "@/components/common/Fab";
 import { useRouter } from "expo-router";
 import { routes } from "@/constants/routes";
 import { Text } from "@/components/common/Text";
-
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 export default function BikeListView() {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const { bikes, loading, error } = useBikeContext();
   const { t } = useTranslation();
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function BikeListView() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {paddingBottom: insets.bottom}]}>
       <CustomHeader showDrawer={true}>
         <Text style={styles.title}>{t("My bikes")}</Text>
       </CustomHeader>
@@ -86,22 +86,5 @@ const useStyles = makeStyles((theme) => ({
     color: theme.colors.error,
     textAlign: "center",
     marginTop: 20,
-  },
-  addCard: {
-    width: "100%",
-    height: SCREEN_WIDTH * 0.3,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: theme.spacing(1.5),
-    marginTop: theme.spacing(1.5),
-    borderColor: theme.colors.border.default,
-    borderRadius: theme.spacing(0.5),
-    borderWidth: 1,
-    borderStyle: "dashed",
-  },
-  addCardTitle: {
-    color: theme.colors.text.secondary,
-    fontSize: theme.typography.sizes.md,
-    marginTop: theme.spacing(0.5),
   },
 }));

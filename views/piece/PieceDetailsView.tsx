@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { routes } from "@/constants/routes";
 import { Text } from "@/components/common/Text";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 export function PieceDetailsView() {
   const styles = useStyles();
@@ -53,6 +54,7 @@ export function PieceDetailsView() {
 
 export const PieceDetailsContent = ({ piece }: { piece: PieceWithDetails }) => {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = useTranslation();
 
@@ -104,7 +106,7 @@ export const PieceDetailsContent = ({ piece }: { piece: PieceWithDetails }) => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {paddingBottom: insets.bottom}]}>
       <CustomHeader
         title={t("Piece details")}
         subtitle={currentBike?.name}

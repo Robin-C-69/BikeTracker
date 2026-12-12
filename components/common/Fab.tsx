@@ -1,7 +1,8 @@
-import { Pressable, PressableProps } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { makeStyles } from "@/hooks/useThemedStyles";
+import {Pressable, PressableProps} from "react-native";
+import {Ionicons} from "@expo/vector-icons";
+import {makeStyles} from "@/hooks/useThemedStyles";
 import React from "react";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 export const FAB_HEIGHT = 56;
 export const FAB_OFFSET = 16; // distance from the screen edges (above the nav bar)
@@ -12,13 +13,14 @@ type Props = Omit<PressableProps, "children" | "style"> & {
 
 export default function Fab({ icon, ...rest }: Props) {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
 
   return (
     <Pressable
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.fab,
-        { bottom: FAB_OFFSET },
+        { bottom: insets.bottom + FAB_OFFSET },
         pressed && styles.fabPressed,
       ]}
       {...rest}

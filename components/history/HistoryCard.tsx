@@ -48,7 +48,7 @@ export const HistoryCard = ({
               {t(`maintenance_type.${historyEntry.maintenanceType.name}`)}
             </Text>
             {historyEntry.notes && (
-              <Text style={styles.notes}>{historyEntry.notes}</Text>
+              <Text style={styles.notes} numberOfLines={2}>{historyEntry.notes}</Text>
             )}
           </View>
           <Ionicons name="chevron-forward" size={18} style={styles.chevron} />
