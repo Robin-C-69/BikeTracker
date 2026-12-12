@@ -64,8 +64,8 @@ export const PieceDetailsContent = ({ piece }: { piece: PieceWithDetails }) => {
 
   const { historyByPiece } = useMaintenanceHistoryStore();
   const maintenanceHistory = useMemo(() => {
-    return historyByPiece[piece.id] ?? piece.maintenanceHistory ?? [];
-  }, [historyByPiece, piece.id, piece.maintenanceHistory]);
+    return historyByPiece[piece.id] ?? [];
+  }, [historyByPiece, piece.id]);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
