@@ -21,6 +21,7 @@ import Button from "@/components/common/Button";
 import { makeStyles } from "@/hooks/useThemedStyles";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/common/Text";
+import { useBikeContext } from "@/context/BikeContext";
 
 type Props = {
   piece: PieceWithDetails;
@@ -38,6 +39,8 @@ export const CreateHistoryEntryForm = ({
   const { db } = useDatabase();
   const { t } = useTranslation();
   const { createHistoryEntry, updateHistoryEntry } = useMaintenanceHistory();
+  const { bikes } = useBikeContext();
+  const bikeKm = bikes.find((bike) => bike.id === piece.bikeId)?.totalKm;
 
   const [maintenanceTypes, setMaintenanceTypes] = useState<MaintenanceType[]>(
     [],
@@ -48,12 +51,29 @@ export const CreateHistoryEntryForm = ({
 
   const formSchema = z.object({
     maintenanceTypeId: z.number({ error: t("Category is required") }).int(),
-    date: z.string().min(1, t("date_required")),
-    kmAtMaintenance: z.number({ error: t("mileage_required") }),
+    date: z
+      .string()
+      .min(1, t("date_required"))
+      .refine(
+        (date) =>
+          !piece.installDate ||
+          date.slice(0, 10) >= piece.installDate.slice(0, 10),
+        { error: t("date_before_install_date") },
+      ),
+    kmAtMaintenance: z
+      .number({ error: t("mileage_required") })
+      .refine(
+        (km) =>
+          (bikeKm == null || km <= bikeKm) &&
+          (piece.installKm == null || km > piece.installKm),
+        {
+          error: t("mileage_outside_piece_range"),
+        },
+      ),
     notes: z.string().optional(),
   });
 
-  const { control, handleSubmit, setError } = useForm({
+  const { control, handleSubmit } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       maintenanceTypeId: historyEntry?.maintenanceTypeId ?? undefined,
@@ -76,22 +96,8 @@ export const CreateHistoryEntryForm = ({
     [],
   );
 
-  const validateDate = useCallback(
-    (maintenanceDate: any) =>
-      !piece.installDate || maintenanceDate >= piece.installDate,
-    [piece.installDate],
-  );
-
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     if (!db) return;
-
-    if (!validateDate(data.date)) {
-      setError("date", {
-        type: "validate",
-        message: t("date_before_install_date"),
-      });
-      return;
-    }
 
     try {
       const historyData: CreateMaintenanceHistory = {

@@ -26,7 +26,7 @@ const darkColors = {
     error: "#ff453a",
   },
   border: {
-    default: "#4e3a67",
+    default: "#4e3369",
     lighting: "#5A189A",
     error: "#ff4444",
     disabled: "#888888",
