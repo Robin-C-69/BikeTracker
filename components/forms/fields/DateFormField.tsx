@@ -7,7 +7,7 @@ import {
 } from "react-hook-form";
 import { Pressable, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import { useState } from "react";
 import FieldShell, {
   useInputStyles,
@@ -38,7 +38,6 @@ export default function DateFormField<T extends FieldValues>({
   formatDate = (v) => (v ? new Date(v).toLocaleDateString() : ""),
 }: DateFormFieldProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const [pickerDate, setPickerDate] = useState(new Date());
   const input = useInputStyles();
   const theme = useTheme();
 
@@ -83,15 +82,16 @@ export default function DateFormField<T extends FieldValues>({
 
             {isOpen && (
               <DateTimePicker
-                value={pickerDate}
+                value={value ? new Date(value) : new Date()}
                 mode="date"
-                display="default"
                 onValueChange={(_, selectedDate) => {
                   setIsOpen(false);
                   if (selectedDate) {
-                    setPickerDate(selectedDate);
                     onChange(selectedDate.toISOString());
                   }
+                }}
+                onDismiss={() => {
+                  setIsOpen(false);
                 }}
               />
             )}

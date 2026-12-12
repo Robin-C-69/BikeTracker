@@ -23,6 +23,7 @@ import Fab from "@/components/common/Fab";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { routes } from "@/constants/routes";
 import { Text } from "@/components/common/Text";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 const PlaceholderImage = require("@/assets/images/bike.png");
 
@@ -48,6 +49,7 @@ const groupByType = (pieces: PieceWithDetails[]): PieceGroup[] => {
 
 export default function BikeDetailView() {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { bikeId: bikeIdStr } = useLocalSearchParams<{ bikeId: string }>();
   const bikeId = Number(bikeIdStr);
@@ -126,7 +128,7 @@ export default function BikeDetailView() {
   const subtitle = brandAndModel(bike);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {paddingBottom: insets.bottom}]}>
       <CustomHeader
         title={t("Bike details")}
         menuItems={[
