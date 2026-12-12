@@ -41,7 +41,7 @@ The app is built using Expo framework and currently only works on local
 
 ---
 
-1. Download the apk from this repository
+1. Download the apk from the latest realease => [here](https://github.com/Robin-C-69/BikeTracker/releases/latest/download/BikeTracker.apk) <= (or go to the release page if you want a specific one)
 2. Install it on your device
 3. If you can't install it make sure to enable the installation from unknown sources
 
